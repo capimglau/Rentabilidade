@@ -10926,14 +10926,14 @@ function frRenderData(){
       const pend=document.createElement('span');pend.className='fat-barra-restante'+(pago>0.005?' fat-pend-com-pago':'');pend.style.width=(it.value>0?100*pendNormal/it.value:0)+'%';
       const atraso=document.createElement('span');atraso.className='fat-barra-atraso-mes';atraso.style.width=(it.value>0?100*atrasoMes/it.value:0)+'%';
       const sombra=document.createElement('span');sombra.className='fat-barra-sombra';
-      faixa.append(cheio,pend,atraso,sombra,nome);
+      faixa.append(cheio,pend,atraso,sombra);faixa.style.setProperty('--tubo-p','max(56px,'+(Math.max(0,it.value)/maiorBarra*100).toFixed(2)+'%)');
       if(atrasoAntigo>0.005){
         // Marca discreta dentro do tubo: não aumenta a linha nem altera seu comprimento.
         const marca=document.createElement('span');marca.className='fat-barra-atraso-antigo';
         marca.title='Atrasado de meses anteriores: '+fR(atrasoAntigo);
         faixa.appendChild(marca);
       }
-      if(pct>0){const numero=document.createElement('span');numero.className='fat-barra-pct';numero.textContent=pct+'%';numero.title='Falta '+pct+'% deste valor';faixa.appendChild(numero);}
+      if(pct>0){const numero=document.createElement('span');numero.className='fat-barra-pct';numero.textContent=pct+'%';numero.title='Falta '+pct+'% deste valor';faixa.title=numero.title;}
       const valor=document.createElement('span');valor.className='fat-barra-valor';
       // Prioridade: lançamento totalmente pago fica verde mesmo em Previsto.
       // Nos demais: Previsto = neutro; Recebido = verde; A receber = âmbar.
@@ -10947,7 +10947,7 @@ function frRenderData(){
       const numeroValor=document.createElement('span');numeroValor.innerHTML=fRH(it.value);principal.appendChild(numeroValor);
       valor.appendChild(principal);
       valor.title='Total: '+fR(it.value)+' · Recebido: '+fR(pago)+' · A receber: '+fR(falta);
-      linha.append(faixa,valor);
+      linha.append(nome,valor,faixa);
       // Prévia APENAS enquanto o cursor está dentro da área real do tubo.
       // O espaço vazio e o valor à direita não acionam nem mantêm a janela.
       faixa.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')frxMostrarResumo(dim,it.key,e);});
@@ -15750,6 +15750,27 @@ html body :is(#page-lancamentos,#mSearch) .srow-mes-tot .day-weekday,
 html body :is(#page-lancamentos,#mSearch) .srow-mes-tot .day-total,
 html body #lf-total .st-main,html body #lf-total .st-main span,html body #lf-total .st-val{font-size:15px!important;font-weight:600!important}
 </style>
+<style id="paineis-padrao-estilo">
+/* ── Painéis com tubos no padrão da Estilo: nome em cima, valor à direita, tubo fino embaixo (efeito/brilho atual mantido) ── */
+:root{--pn-a:#f7f7f4;--pn-b:#e7e7e1;--pn-line:#c9b98c;--pn-ink:#3d3a25;--pn-sub:#807a5c;--pn-sh:rgba(70,64,32,.26)}
+html[data-theme="dark"]{--pn-a:#2e2e2a;--pn-b:#232320;--pn-line:#6f6339;--pn-ink:#ece6c9;--pn-sub:#b9b08a;--pn-sh:rgba(0,0,0,.45)}
+html body #page-resumo .fat-painel-lista{padding:6px 20px 20px!important;gap:0!important}
+html body #page-resumo .fat-painel-lista .fat-barra-linha{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"nome valor" "tubo tubo"!important;align-items:end!important;column-gap:12px!important;row-gap:7px!important;padding:14px 0 0!important;min-height:0!important;width:100%!important}
+html body #page-resumo .fat-painel-lista .fat-barra-nome{grid-area:nome;position:static!important;inset:auto!important;transform:none!important;display:block!important;z-index:auto!important;max-width:none!important;min-width:0;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--ink)!important;font-size:16px!important;font-weight:500!important;letter-spacing:0!important;text-shadow:none!important;background:none!important;padding:0!important}
+html body #page-resumo .fat-painel-lista .fat-barra-valor{grid-area:valor;justify-self:end;flex:none!important;text-align:right!important;font-size:16px!important;font-weight:700!important;line-height:1.15;color:var(--ink)!important}
+html body #page-resumo .fat-painel-lista .fat-barra-valor .fat-valor-principal{display:inline-flex;align-items:baseline;gap:6px}
+html body #page-resumo .fat-painel-lista .fat-barra-valor .fat-valor-principal:not(:has(.fat-valor-ok)){color:inherit}
+html body #page-resumo .fat-painel-lista .fat-valor-ok{color:#1f7a4d!important;font-weight:800;margin:0!important;font-size:16px}
+html body #page-resumo .fat-painel-lista .fat-barra-valor small,html body #page-resumo .fat-painel-lista .fat-barra-valor .cts{font-size:12px;font-weight:600;color:var(--ink3)}
+html body #page-resumo .fat-painel-lista .fat-barra-faixa{grid-area:tubo;height:8px!important;min-height:0!important;width:var(--tubo-p,100%)!important;min-width:0!important;max-width:100%!important;flex:none!important;border-radius:999px!important}
+html body #page-resumo .fat-painel-lista .fat-barra-faixa>*{border-radius:inherit}
+html body #page-resumo .fat-painel-lista .fat-barra-linha+.fat-barra-linha{border-top:0}
+/* cabeçalho único (cor da imagem) em todos os painéis */
+html body :is(.fat-painel-cab,.card-hd,.agb-col-hd,.prem-card-head){background:linear-gradient(180deg,var(--pn-a) 0%,var(--pn-b) 100%)!important;border-bottom:2px solid var(--pn-line)!important;color:var(--pn-ink)!important;box-shadow:0 7px 10px -9px var(--pn-sh)!important}
+html body :is(.fat-painel-cab h2,.card-hd,.agb-col-hd,.prem-card-head){color:var(--pn-ink)!important;font-weight:700}
+html body .fat-painel-cab h2{font-size:16px!important}
+html body .fat-painel-cab .fat-painel-total{color:var(--pn-sub)!important;font-size:14px!important}
+</style>
 </body>
 <style id="cabecalhos-padrao-refinado">
 /* AGI idêntica ao AutoGest: (1) Agenda — o dia é um painel único, quase transparente e sem
@@ -16097,5 +16118,6 @@ html body #mSearch #searchResults>.swipe,
 html body #mSearch #searchResults>.lc-ct-stub{margin-top:0!important;margin-bottom:22px!important}
 html body :is(#page-baixas,#page-lancamentos) .day-items>:last-child{margin-bottom:0!important}
 html body :is(#page-baixas,#page-lancamentos) .day-items,html body #lancBody .day-items{gap:0!important;row-gap:0!important}
+html body #page-resumo .fat-painel>.fat-painel-cab{background:linear-gradient(180deg,var(--pn-a) 0%,var(--pn-b) 100%)!important;border-bottom:2px solid var(--pn-line)!important;box-shadow:0 7px 10px -9px var(--pn-sh)!important;position:relative;z-index:1}
 </style>
 </html>
