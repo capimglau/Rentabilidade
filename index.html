@@ -6104,25 +6104,26 @@ html[data-theme="dark"] body #mainDock .ntab.on{color:#fff !important;background
         <div class="prem-card-icon" style="background:var(--blue-soft)">🚗</div>
         <div>
           <div class="prem-card-title">Frota de Veículos</div>
-          <div class="prem-card-sub">Inclua, edite e exclua carros e altere o proprietário de cada um</div>
+          <div class="prem-card-sub">Inclua, edite e exclua carros e altere o modelo e o proprietário de cada um</div>
         </div>
         <div style="margin-left:auto;font-size:12px;font-weight:600;color:var(--ink3)" id="veic-count"></div>
       </div>
       <div class="prem-card-body">
         <!-- Incluir novo veículo -->
-        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:14px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end;margin-bottom:14px">
           <div class="fp"><label>Placa</label><input type="text" id="veic-placa" placeholder="ABC1D23" style="text-transform:uppercase"></div>
+          <div class="fp"><label>Modelo</label><input type="text" id="veic-modelo" placeholder="Ex.: Onix 1.0" autocomplete="off"></div>
           <div class="fp"><label>Proprietário</label><select id="veic-dono"></select></div>
           <button class="btn btn-blue" style="height:38px;justify-content:center" onclick="addVeiculo()">+ Incluir</button>
         </div>
-        <input type="text" id="veic-busca" placeholder="🔎 Buscar por placa ou proprietário…" oninput="renderVeiculos()" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13px;margin-bottom:12px">
+        <input type="text" id="veic-busca" placeholder="🔎 Buscar por placa, modelo ou proprietário…" oninput="renderVeiculos()" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13px;margin-bottom:12px">
         <div class="tw" style="max-height:420px;overflow-y:auto">
           <table class="prem-parcela-table">
-            <thead><tr><th>Placa</th><th>Proprietário</th><th style="width:1%;white-space:nowrap;text-align:right">Ações</th></tr></thead>
+            <thead><tr><th>Placa</th><th>Modelo</th><th>Proprietário</th><th style="width:1%;white-space:nowrap;text-align:right">Ações</th></tr></thead>
             <tbody id="veic-body"></tbody>
           </table>
         </div>
-        <div style="font-size:11.5px;color:var(--ink3);margin-top:10px">Altere a placa ou o proprietário e clique em 💾 para salvar. Use 🗑 para excluir o veículo.</div>
+        <div style="font-size:11.5px;color:var(--ink3);margin-top:10px">Altere a placa, o modelo ou o proprietário e clique em 💾 para salvar. Use 🗑 para excluir o veículo.</div>
       </div>
     </div>
 
@@ -13910,15 +13911,16 @@ function renderVeiculos(){
   // Lista (com busca)
   const q=(document.getElementById('veic-busca')?.value||'').trim().toUpperCase();
   let list=[...VEICULOS].sort((a,b)=>(a.placa||'').localeCompare(b.placa||''));
-  if(q) list=list.filter(v=>(v.placa||'').toUpperCase().includes(q)||(v.dono||'').toUpperCase().includes(q));
+  if(q) list=list.filter(v=>(v.placa||'').toUpperCase().includes(q)||(v.modelo||'').toUpperCase().includes(q)||(v.dono||'').toUpperCase().includes(q));
   const cnt=document.getElementById('veic-count');
   if(cnt) cnt.textContent=`${list.length}${q?' de '+VEICULOS.length:''} veículo${VEICULOS.length===1?'':'s'}`;
-  if(!list.length){ body.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--ink3);padding:18px">Nenhum veículo encontrado.</td></tr>'; return; }
+  if(!list.length){ body.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--ink3);padding:18px">Nenhum veículo encontrado.</td></tr>'; return; }
   body.innerHTML=list.map(v=>{
     const id=_veicEsc(v.id);
     const opts='<option value="">— sem dono —</option>'+donos.map(d=>`<option ${d===v.dono?'selected':''}>${_veicEsc(d)}</option>`).join('');
     return `<tr>
       <td><input class="veic-edit-placa" data-id="${id}" value="${_veicEsc(v.placa)}" style="width:120px;text-transform:uppercase;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600"></td>
+      <td><input class="veic-edit-modelo" data-id="${id}" value="${_veicEsc(v.modelo)}" placeholder="Modelo" autocomplete="off" style="width:150px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:13px"></td>
       <td><select class="veic-edit-dono" data-id="${id}" style="padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:13px">${opts}</select></td>
       <td style="white-space:nowrap;text-align:right">
         <button class="btn" style="padding:5px 9px" onclick="saveVeiculo('${id}')" title="Salvar alterações">💾</button>
@@ -13929,23 +13931,27 @@ function renderVeiculos(){
 }
 async function addVeiculo(){
   const pEl=document.getElementById('veic-placa'), dEl=document.getElementById('veic-dono');
+  const mEl=document.getElementById('veic-modelo');
   const placa=(pEl.value||'').trim().toUpperCase();
   const dono=dEl.value||null;
+  const modelo=(mEl?.value||'').trim()||null;
   if(!placa){alert('Informe a placa do veículo.');return;}
   if(VEICULOS.some(v=>(v.placa||'').toUpperCase()===placa)){alert('Já existe um veículo com a placa '+placa+'.');return;}
-  await veicAdd({placa,dono});
-  pEl.value=''; dEl.value='';
+  await veicAdd({placa,dono,modelo});
+  pEl.value=''; dEl.value=''; if(mEl) mEl.value='';
   renderVeiculos(); popSel();
 }
 async function saveVeiculo(id){
   const v=VEICULOS.find(x=>String(x.id)===String(id)); if(!v) return;
   const pEl=document.querySelector(`.veic-edit-placa[data-id="${CSS.escape(String(id))}"]`);
   const dEl=document.querySelector(`.veic-edit-dono[data-id="${CSS.escape(String(id))}"]`);
+  const mEl=document.querySelector(`.veic-edit-modelo[data-id="${CSS.escape(String(id))}"]`);
   const placa=(pEl?.value||'').trim().toUpperCase();
   const dono=dEl?.value||null;
+  const modelo=(mEl?.value||'').trim()||null;
   if(!placa){alert('A placa não pode ficar vazia.');return;}
   if(VEICULOS.some(x=>String(x.id)!==String(id)&&(x.placa||'').toUpperCase()===placa)){alert('Já existe outro veículo com a placa '+placa+'.');return;}
-  v.placa=placa; v.dono=dono;
+  v.placa=placa; v.dono=dono; v.modelo=modelo;
   await veicUpdate(v);
   renderVeiculos(); popSel();
 }
@@ -15776,7 +15782,7 @@ html body #lf-total .st-main,html body #lf-total .st-main span,html body #lf-tot
 <style id="paineis-padrao-estilo">
 /* ── Painéis com tubos no padrão da Estilo: nome em cima, valor à direita, tubo fino embaixo (efeito/brilho atual mantido) ── */
 :root{--pn-a:#f7f7f4;--pn-b:#e7e7e1;--pn-line:#c9b98c;--pn-ink:#3d3a25;--pn-sub:#807a5c;--pn-sh:rgba(70,64,32,.26)}
-html[data-theme="dark"]{--pn-a:#2e2e2a;--pn-b:#232320;--pn-line:#6f6339;--pn-ink:#ece6c9;--pn-sub:#b9b08a;--pn-sh:rgba(0,0,0,.45)}
+html[data-theme="dark"]{--pn-a:#304765;--pn-b:#304765;--pn-line:rgba(154,181,211,.20);--pn-ink:#eef2f8;--pn-sub:#9fafc4;--pn-sh:rgba(0,0,0,.48)}
 html body #page-resumo .fat-painel-lista{padding:14px 20px 18px!important;gap:9px!important}
 html body #page-resumo .fat-painel-lista .fat-barra-linha{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"nome valor" "tubo tubo"!important;align-items:start!important;column-gap:10px!important;row-gap:5px!important;padding:0!important;min-height:0!important;width:100%!important}
 html body #page-resumo .fat-painel-lista .fat-barra-nome{grid-area:nome;position:static!important;inset:auto!important;transform:none!important;display:block!important;z-index:auto!important;max-width:none!important;min-width:0;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--ink)!important;font-size:13px!important;line-height:1.2!important;font-weight:500!important;letter-spacing:0!important;text-shadow:none!important;background:none!important;padding:0!important}
@@ -16143,6 +16149,9 @@ html body #mSearch #searchResults>.lc-ct-stub{margin-top:0!important;margin-bott
 html body :is(#page-baixas,#page-lancamentos) .day-items>:last-child{margin-bottom:0!important}
 html body :is(#page-baixas,#page-lancamentos) .day-items,html body #lancBody .day-items{gap:0!important;row-gap:0!important}
 html body #page-resumo .fat-painel>.fat-painel-cab{background:linear-gradient(180deg,var(--pn-a) 0%,var(--pn-b) 100%)!important;border-bottom:2px solid var(--pn-line)!important;box-shadow:0 7px 10px -9px var(--pn-sh)!important;position:relative;z-index:1}
+/* Tema escuro: cabeçalho dos painéis no mesmo azul (--agi-hd), filete e sombra dos demais cabeçalhos */
+html[data-theme="dark"] body #page-resumo .fat-painel>.fat-painel-cab{border-bottom:1px solid var(--agi-hl)!important;box-shadow:var(--agi-hx)!important}
+html[data-theme="dark"] body .card > .card-hd:first-child:not(:has(select,input,button)) > .sub{color:var(--ink3)}
 </style>
 <style id="agi-estilo-autogest">
 /* [agi-estilo-autogest] AGI no mesmo padrão do AutoGest (30/11/2026):
