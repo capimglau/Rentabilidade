@@ -5072,13 +5072,13 @@ html[data-theme="dark"] #page-resumo .fat-barra-atraso-antigo{background:#e16b78
 #page-resumo .fat-paineis{margin-top:-7px;margin-bottom:22px;}
 /* Cartas ocultas: profundidade e alternância da Estilo, sem distorção 3D. */
 #page-resumo .agb-deck-rotativo{margin-bottom:16px;}
-#page-resumo .agb-deck-rotativo .agb-ev-ghost{transition:opacity .9s ease;}
+#page-resumo .agb-deck-rotativo .agb-ev-ghost{transition:opacity .9s ease,transform .9s ease;}
 #page-resumo .agb-deck-rotativo .agb-ev-ghost-1{transform:translateY(7px) scaleX(.955);opacity:.90;clip-path:inset(calc(100% - 7px) 0 0 0);}
 #page-resumo .agb-deck-rotativo .agb-ev-ghost-2{transform:translateY(13px) scaleX(.915);opacity:.74;clip-path:inset(calc(100% - 13px) 0 0 0);}
 #page-resumo .agb-deck-rotativo .agb-card{transition:transform .9s ease,opacity .9s ease,box-shadow .15s ease;}
 #page-resumo .agb-deck-rotativo.is-flipping .agb-card{opacity:.08;transform:scale(.88);animation:none;}
-#page-resumo .agb-deck-rotativo.is-flipping .agb-ev-ghost-1{opacity:.3;}
-#page-resumo .agb-deck-rotativo.is-flipping .agb-ev-ghost-2{opacity:.2;}
+#page-resumo .agb-deck-rotativo.is-flipping .agb-ev-ghost-1{opacity:.3;transform:translateY(7px) scaleX(.955) scale(.88);}
+#page-resumo .agb-deck-rotativo.is-flipping .agb-ev-ghost-2{opacity:.2;transform:translateY(13px) scaleX(.915) scale(.88);}
 @media(max-width:760px){#page-resumo .agb-card{height:68.5px;padding-top:9px;padding-bottom:9px;}#page-resumo .rc-cal-topbar-2{margin-top:-4px;}}
 @media(prefers-reduced-motion:reduce){#page-resumo .agb-deck-rotativo .agb-card{transition-duration:.9s!important;}}
 /* Recolha nunca deixa o cabeçalho do gráfico substituir o painel de filtros. */
