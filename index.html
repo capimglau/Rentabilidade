@@ -16366,6 +16366,11 @@ html[data-theme="dark"] body #page-resumo .agb-pilula{ background:var(--agi-hd) 
 #page-resumo .fat-painel-lista .fat-barra-faixa{
   height:5.6px !important;
   min-height:5.6px !important;
+  /* Mesmo halo externo suave dos indicadores dos painéis Top 5. */
+  box-shadow:
+    0 0 7px 2px color-mix(in srgb,var(--fat-cor) 28%,transparent),
+    inset 0 0 0 1px color-mix(in srgb,var(--fat-cor) 32%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.35) !important;
 }
 </style>
 
