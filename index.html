@@ -10060,20 +10060,25 @@ function rbDuplo(itens,{rank=false,top=0,label=k=>k}={}){
   let lista=itens.filter(([,o])=>o.prev>0||o.rec>0).sort((a,b)=>b[1].prev-a[1].prev);
   if(top)lista=lista.slice(0,top);
   if(!lista.length)return vazio;
-  // Cabeçalho alinhado à coluna dos valores: diz qual número é qual, na cor
-  // da faixa que representa — verde o recebido, amarelo o previsto. O
-  // atrasado não entra aqui (desalinhava o cabeçalho quando só parte dos
-  // painéis tinha atraso); ele segue visível como faixa vermelha na própria
-  // linha, e o hover detalha o valor.
-  const leg=`<div class="rb rb-cab"><div class="rb-l"></div><div class="rb-bg rb-bg-vazio"></div>
-    <div class="rb-v rb-v2"><span class="rb-rec"><i style="background:var(--pastel-green)"></i>Recebido</span><span class="rb-sep">/</span><span class="rb-prev"><i style="background:var(--pastel-amber)"></i>Previsto</span></div></div>`;
-  return leg+lista.map(([k,o],i)=>{
+  // [top5-padrao-despesas] Mesmo desenho do painel "Despesas por categoria" / "Faturamento por Tipo": nome à esquerda,
+  // valor à direita (✓ quando quitado, saldo a receber embaixo quando parcial) e o fio fino embaixo, com largura
+  // proporcional ao maior item. O fio mantém a espessura e as faixas (recebido / atrasado / a vencer) de antes.
+  const totDe=o=>o.prev>0?o.prev:(o.rec+o.atr);
+  const maior=Math.max(...lista.map(([,o])=>totDe(o)),0.01);
+  return lista.map(([k,o],i)=>{
     const pct=o.prev>0?Math.min(100,o.rec/o.prev*100):(o.rec>0?100:0);
     const tAtr=o.atr>0?` · atrasado ${fR(o.atr)}`:'';
-    return`<div class="rb" title="${k}: recebido ${fR(o.rec)} de ${fR(o.prev)} previstos (${Math.round(pct)}%)${tAtr}">
-      <div class="rb-l">${rank?`<span class="rb-rank">${i+1}</span>`:''}${label(k)}</div>
-      <div class="rb-bg rb-bg2">${faixas(o)}</div>
-      <div class="rb-v rb-v2"><span class="rb-rec">${vDuplo(o.rec)}</span><span class="rb-sep">/</span><span class="rb-prev">${vDuplo(o.prev)}</span></div>
+    const tot=totDe(o);
+    const falta=Math.max(0,tot-o.rec);
+    const quitado=falta<=0.005;
+    const larg=Math.max(6,Math.round(tot/maior*100));
+    const corV=quitado?'var(--pastel-green)':'var(--ink)';
+    return`<div class="rb rb-dc" title="${k}: recebido ${fR(o.rec)} de ${fR(o.prev)} previstos (${Math.round(pct)}%)${tAtr}">
+      <div class="rb-dc-top">
+        <div class="rb-l">${rank?`<span class="rb-rank">${i+1}</span>`:''}${label(k)}</div>
+        <div class="rb-dc-val" style="color:${corV}">${quitado?'<span class="rb-dc-ok">✓</span>':''}${fRH(tot)}${(!quitado&&o.rec>0.005)?`<div class="rb-dc-pend">${fRH(falta)}</div>`:''}</div>
+      </div>
+      <div class="rb-bg rb-bg2" style="width:${larg}%">${faixas(o)}</div>
       ${tipAtraso(o)}
     </div>`;
   }).join('');
@@ -16314,6 +16319,19 @@ html:not([data-theme="dark"]) body:not(#__):not(#__) #page-resumo .agb-pilula{
   box-shadow:inset 0 0 0 .5px #b8a266,inset 0 1px 0 #fff,0 6px 10px -8px rgba(80,70,40,.3) !important;
 }
 html[data-theme="dark"] body #page-resumo .agb-pilula{ background:var(--agi-hd) !important; box-shadow:var(--agi-hx) !important; }
+
+/* [top5-padrao-despesas] Painéis Top 5 no padrão do "Despesas por categoria" (nome + valor em cima, fio fino embaixo) */
+#page-resumo .rb.rb-dc{ display:block !important; padding:0 !important; gap:0 !important; margin:0 0 9px !important; font-size:inherit !important; }
+#page-resumo .rb.rb-dc:last-child{ margin-bottom:0 !important; }
+#page-resumo .rb-dc .rb-dc-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+#page-resumo .rb-dc .rb-l{ flex:1 1 auto; min-width:0; max-width:none !important; margin:0 !important; font-size:13px !important; font-weight:500 !important; line-height:1.2; color:var(--ink); white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+#page-resumo .rb-dc .lbl-full{ display:inline !important; }
+#page-resumo .rb-dc .lbl-curto{ display:none !important; }
+#page-resumo .rb-dc .rb-rank{ display:none !important; }
+#page-resumo .rb-dc .rb-dc-val{ flex-shrink:0; text-align:right; font-size:12.5px; font-weight:600; line-height:1.15; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#page-resumo .rb-dc .rb-dc-ok{ color:#1f7a4d; font-weight:800; margin-right:4px; }
+#page-resumo .rb-dc .rb-dc-pend{ font-size:10.5px; font-weight:600; color:#d18a35; margin-top:1px; }
+#page-resumo .rb-dc .rb-bg{ flex:none; margin-top:5px; }
 /* filtros do Faturamento mensal: linha própria acima do gráfico */
 #page-resumo #cardFaturamentoMensal > #resCtrls{ width:100%; flex:none; justify-content:flex-start; margin:0 0 10px; }
 #page-resumo #cardFaturamentoMensal > #resCtrls #resResumoPill{ flex:1 1 auto; }
