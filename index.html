@@ -8594,7 +8594,6 @@ function bxContratoHtml(grp,dia,isHoje,isVencDia){
         <span class="ddot" style="background:${col}"></span>
         <span style="font-size:11.5px;color:var(--ink3)">${esc(donos.join(' · '))}</span>
         <span class="tag tag-forma">${fFormaLabel(r0.forma)}</span>
-        <span class="itens-cnt">${itens.length} lançamentos · 1 contrato</span>
       </div>
       <div class="pcard-meta">
         <span>🗓 ${fDM(r0.saida)} → ${fDM(r0.retorno)}</span>${dia&&dia!=='Sem data'?` <span>Vencimento <b style="color:var(--red);font-weight:700">${fDM(dia)}</b></span>`:''}
@@ -12049,7 +12048,6 @@ function renderIrmaos(){
   if(todos.length<2)return;   // contrato de um item só: não há o que listar
   box.innerHTML=`<div class="itens-hd" style="margin-top:0">
       <span class="itens-tt">Já neste contrato</span>
-      <span class="itens-cnt">${todos.length} itens</span>
     </div>
     <div class="irmaos">${todos.map(({x,i})=>{
       const atual = x===r;
@@ -12939,8 +12937,6 @@ function lcContratoHtml(g,fecharBusca,opt){
           <div class="pcard-tags">
             ${tipTag(r.tipo)}
             <!-- Parcela e vencimento são exibidos no cabeçalho da data, não no corpo. -->
-            ${r.forma?`<span class="tag tag-forma">${fFormaLabel(r.forma)}</span>`:''}
-            ${donos.length>1?`<span style="font-size:11px;color:var(--ink3)">${esc(r.dono||'—')}</span>`:''}
             ${r.data_pagamento?`<span class="tag pcard-pago-tag" title="Pago em ${fD(r.data_pagamento)}">✓ pago ${fDM(r.data_pagamento)}</span>`:''}
             ${fora?`<span class="tag lc-fora-tag">${opt.foraLabel||'fora do filtro'}</span>`:''}
           </div>
@@ -12948,7 +12944,7 @@ function lcContratoHtml(g,fecharBusca,opt){
         </div>
         <div class="pcard-right">
           <span class="pcard-value lc-ct-v">${com?'+ ':''}${fR(liq(r))}</span>
-          ${parcial?`<span class="pcard-parcial-sub"><b>${fR(r.valor_pago)}</b> pago</span>`:(pago?'':`<span class="pcard-parcial-sub" style="color:var(--red)">Saldo ${fR(r.saldo)}</span>`)}
+          ${parcial?`<span class="pcard-parcial-sub"><b>${fR(r.valor_pago)}</b> já recebido</span>`:''}
         </div>
       </div>
     </div>`;
@@ -12998,11 +12994,11 @@ function lcContratoHtml(g,fecharBusca,opt){
       <div class="pcard-tags">
         <span class="ddot" style="background:${col}"></span>
         <span style="font-size:11.5px;color:var(--ink3)">${esc(donos.join(' · '))}</span>
-        <span class="itens-cnt">${itens.length} lançamentos · ${datas.length} vencimento${datas.length===1?'':'s'}</span>
+        <span class="tag tag-forma">${fFormaLabel(r0.forma)}</span>
       </div>
       <div class="pcard-meta">
         ${ehContrato?`<span>🗓 ${fDM(r0.saida)} → ${fDM(r0.retorno)}</span>`:''}
-        ${multiData?'':metaVenc}
+        ${multiData?'':`<span>Vencimento <b style="color:var(--red);font-weight:700">${r0.prev_pgto?fDM(r0.prev_pgto):'Sem data'}</b></span>`}
       </div>
     </div>
     <div class="lc-parcelas-grid">${corpo}</div>
@@ -13062,8 +13058,6 @@ function lcCardHtml(r,gi,fecharBusca){
           <span class="pcard-name">${esc(r.cliente||'—')}</span>
         </div>
         <div class="pcard-tags">
-          <span class="ddot" style="background:${col}"></span>
-          <span style="font-size:11.5px;color:var(--ink3)">${esc(r.dono||'—')}</span>
           ${tipTag(r.tipo)}
           <span class="tag tag-forma">${fFormaLabel(r.forma)}</span>
         </div>
@@ -13073,12 +13067,12 @@ function lcCardHtml(r,gi,fecharBusca){
         </div>`:''}
         <div class="pcard-meta">
           <span>🗓 ${fDM(r.saida)} → ${fDM(r.retorno)}</span>
-          <span class="agi-prev-date${pago?' paid':venc?' late':hojeCard?' today':''}" title="Previsão de pagamento"><span class="agi-prev-lbl">Previsão de pagamento</span><strong>${r.prev_pgto?fDM(r.prev_pgto):'Sem data'}</strong></span>
+          ${fecharBusca?`<span>Vencimento <b style="color:var(--red);font-weight:700">${r.prev_pgto?fDM(r.prev_pgto):'Sem data'}</b></span>`:''}
         </div>
       </div>
       <div class="pcard-right">
         <span class="pcard-value">${fR(liq(r))}</span>
-        ${parcial?`<span class="pcard-parcial-sub"><b>${fR(r.valor_pago)}</b> pago</span>`:(pago?'':`<span class="pcard-parcial-sub" style="color:var(--red)">Saldo ${fR(r.saldo)}</span>`)}
+        ${parcial?`<span class="pcard-parcial-sub"><b>${fR(r.valor_pago)}</b> já recebido</span>`:''}
       </div>
     </div>
   </div>`;
@@ -15978,31 +15972,35 @@ html:not([data-theme="dark"]) #page-resumo .fat-painel-total{ color:#938B78; }
 })();
 </script>
 <style id="receber-lanc-premium">
-/* Receber · Lançamentos · Busca — visual premium, mais respiro entre cards */
-#page-baixas .placa,#page-lancamentos .placa{position:relative;display:inline-block;min-width:0;padding:9px 8px 2px;background:#fff;color:#12141c;border:1.5px solid #1a1d27;border-radius:6px;font-weight:700;font-size:12.5px;line-height:1.05;letter-spacing:.09em;overflow:hidden;text-align:center}
-#page-baixas .placa::before,#page-lancamentos .placa::before{content:"BRASIL";position:absolute;left:0;right:0;top:0;height:6.5px;background:#1f4fa0;color:#fff;font:700 4.6px/6.5px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.22em;text-indent:.22em}
+/* Receber · Lançamentos · Busca — mesmo cartão nas 3 telas */
+#page-baixas .placa,#page-lancamentos .placa,#mSearch .placa{position:relative;display:inline-block;min-width:0;padding:9px 8px 2px;background:#fff;color:#12141c;border:1.5px solid #1a1d27;border-radius:6px;font-weight:700;font-size:12.5px;line-height:1.05;letter-spacing:.09em;overflow:hidden;text-align:center}
+#page-baixas .placa::before,#page-lancamentos .placa::before,#mSearch .placa::before{content:"BRASIL";position:absolute;left:0;right:0;top:0;height:6.5px;background:#1f4fa0;color:#fff;font:700 4.6px/6.5px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.22em;text-indent:.22em}
+/* sem tick (o swipe já faz baixar/editar) e sem a barrinha vertical da ponta */
+#page-baixas .pcard-chk,#page-lancamentos .pcard-chk,#mSearch .pcard-chk,#page-baixas .pcard-done-icon,#page-lancamentos .pcard-done-icon,#mSearch .pcard-done-icon{display:none!important}
+#page-baixas .day-items .pcard{grid-template-columns:1fr auto!important}
+#page-baixas .pcard::before,#page-lancamentos .pcard::before,#mSearch .pcard::before,#page-baixas .lc-ct::before,#page-lancamentos .lc-ct::before,#mSearch .lc-ct::before{display:none!important}
+#page-baixas .itens-cnt,#page-lancamentos .itens-cnt,#mSearch .itens-cnt,.lc-ct-vinc:has(.lc-ct-badge:not(.parc)){display:none!important}
+#page-baixas .pcard:has(.pcard-chk:checked){background:rgba(31,95,168,.09)}
 /* espaçamento entre cards */
 .day-group{margin-bottom:36px}
-.day-items>.swipe{margin-bottom:20px}
-.day-items>.swipe .pcard{margin-bottom:0}
-.day-items .lc-ct,#lancBody .lc-ct{margin-bottom:30px}
+.day-items>.swipe,#searchResults>.swipe{margin-bottom:20px}
+.day-items>.swipe .pcard,#searchResults>.swipe .pcard{margin-bottom:0}
+.day-items .lc-ct,#lancBody .lc-ct,#searchResults .lc-ct{margin-bottom:30px}
 .day-items>:last-child{margin-bottom:0}
 /* cartões */
-.day-items .lc-ct{border-radius:22px;padding:16px 16px 14px 20px;box-shadow:0 12px 30px -16px rgba(20,35,70,.32),0 0 0 .5px rgba(20,25,43,.08)}
-html[data-theme="dark"] .day-items .lc-ct{box-shadow:0 12px 30px -16px #000,0 0 0 .5px rgba(255,255,255,.09)}
-.lc-ct::before{top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0}
+.day-items .lc-ct,#searchResults .lc-ct{border-radius:22px;padding:16px 16px 14px 20px;box-shadow:0 12px 30px -16px rgba(20,35,70,.32),0 0 0 .5px rgba(20,25,43,.08)}
+html[data-theme="dark"] .day-items .lc-ct,html[data-theme="dark"] #searchResults .lc-ct{box-shadow:0 12px 30px -16px #000,0 0 0 .5px rgba(255,255,255,.09)}
 .lc-ct-hd{gap:9px;padding-bottom:12px}
 .lc-ct-itens{gap:9px}
 .lc-ct-foot{margin-top:14px;padding-top:12px}
 .lc-ct-tot{font-size:19px;letter-spacing:-.4px}
-.day-items .pcard{border-radius:18px;padding:15px 16px 15px 20px;box-shadow:0 10px 26px -16px rgba(20,35,70,.3),0 0 0 .5px rgba(20,25,43,.07)}
-html[data-theme="dark"] .day-items .pcard{box-shadow:0 10px 26px -16px #000,0 0 0 .5px rgba(255,255,255,.08)}
+.day-items>.swipe .pcard,#searchResults>.swipe .pcard{border-radius:18px;padding:15px 16px 15px 20px;box-shadow:0 10px 26px -16px rgba(20,35,70,.3),0 0 0 .5px rgba(20,25,43,.07)}
+html[data-theme="dark"] .day-items>.swipe .pcard,html[data-theme="dark"] #searchResults>.swipe .pcard{box-shadow:0 10px 26px -16px #000,0 0 0 .5px rgba(255,255,255,.08)}
 /* busca */
-#page-baixas .search-input,#page-lancamentos .search-input{height:40px;border:0;border-radius:12px;background:rgba(20,25,43,.06);padding:0 14px;font-size:16px;box-shadow:none}
-html[data-theme="dark"] #page-baixas .search-input,html[data-theme="dark"] #page-lancamentos .search-input{background:rgba(255,255,255,.08)}
-#page-baixas .search-input:focus,#page-lancamentos .search-input:focus{box-shadow:0 0 0 2px rgba(31,95,168,.28)}
+#page-baixas .search-input,#page-lancamentos .search-input,#mSearch .search-input{height:40px;border:0;border-radius:12px;background:rgba(20,25,43,.06);padding:0 14px;font-size:16px;box-shadow:none}
+html[data-theme="dark"] #page-baixas .search-input,html[data-theme="dark"] #page-lancamentos .search-input,html[data-theme="dark"] #mSearch .search-input{background:rgba(255,255,255,.08)}
+#page-baixas .search-input:focus,#page-lancamentos .search-input:focus,#mSearch .search-input:focus{box-shadow:0 0 0 2px rgba(31,95,168,.28)}
 .lf-searchbar{margin-bottom:14px}
-/* resumo de Lançamentos */
 #lf-total .search-total{background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 10px 26px -16px rgba(20,35,70,.3),0 0 0 .5px rgba(20,25,43,.07);margin-bottom:18px!important}
 </style>
 </html>
