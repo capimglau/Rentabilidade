@@ -4,8 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>AGI Locadora</title>
-<meta name="theme-color" content="#E3E4E7" id="metaTheme">
+<meta name="theme-color" content="#F5F5F3" id="metaTheme">
 <script>try{var t=localStorage.getItem('agi-theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');document.getElementById('metaTheme').content='#1c2638';}}catch(e){}</script>
+<script id="ag-body-scroll">
+/* [ag-body-scroll] No celular quem rola é o <body> (html fixo), como o contêiner interno do AutoGest:
+   assim o Dock e a barra do topo não "andam" junto com a rolagem/elástico do iOS.
+   REVERSÃO: apague este script (a classe nunca é posta e tudo volta a rolar no documento). */
+(function(){
+  var mq=window.matchMedia('(max-width:760px)');
+  function sync(){ document.documentElement.classList.toggle('ag-body-scroll',mq.matches); }
+  sync();
+  if(mq.addEventListener) mq.addEventListener('change',sync); else if(mq.addListener) mq.addListener(sync);
+  function on(){ return document.documentElement.classList.contains('ag-body-scroll'); }
+  window.agScrollY=function(){ return on() ? (document.body?document.body.scrollTop:0) : (window.scrollY||window.pageYOffset||0); };
+  window.agScrollTo=function(x,y){ if(on()){ if(document.body) document.body.scrollTop=y||0; } else window.scrollTo(x,y); };
+})();
+</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -6587,7 +6601,7 @@ html[data-theme="dark"] body #mainDock .ntab.on{color:#fff !important;background
 // no meio, na seção de Faturamento) em vez de no topo. Desliga essa
 // restauração automática e força o topo assim que a página carrega.
 if('scrollRestoration' in history) history.scrollRestoration = 'manual';
-window.scrollTo(0,0);
+agScrollTo(0,0);
 // O scrollTo acima só cobre o carregamento inicial. Ao reabrir uma aba que
 // o Safari mobile deixou suspensa em segundo plano (voltar pro app depois
 // de um tempo fora), o WebKit não recarrega a página do zero — ele só
@@ -6595,7 +6609,7 @@ window.scrollTo(0,0);
 // 'pageshow' dispara nos dois casos (carregamento normal e essa restauração
 // do bfcache), então é o gancho certo pra garantir o topo sempre que a
 // página reaparece.
-window.addEventListener('pageshow', ()=>window.scrollTo(0,0));
+window.addEventListener('pageshow', ()=>agScrollTo(0,0));
 const DS = JSON.parse(document.getElementById("ds").textContent);
 
 // ─── MODO BOLETOS (link restrito ao painel de Boletos do mês) ───
@@ -6994,8 +7008,8 @@ async function openLoginModal(){
 // que corre DEPOIS do fechamento do modal.
 function closeLoginModal(){
   document.getElementById('mLogin').classList.remove('on');
-  window.scrollTo(0,0);
-  setTimeout(()=>window.scrollTo(0,0),320);
+  agScrollTo(0,0);
+  setTimeout(()=>agScrollTo(0,0),320);
 }
 // silencioso=true na tentativa automática (não mostra erro se cancelar/falhar,
 // já que a tela de senha continua disponível normalmente).
@@ -10159,7 +10173,7 @@ function renderHdrData(){
   const el=document.getElementById('hdrData');
   if(!el)return;
   const d=new Date();
-  el.innerHTML=`${HDR_DOW[d.getDay()]}<span class="hdr-data-dm">${d.getDate()} de ${HDR_MES[d.getMonth()]}</span>`;
+  el.innerHTML=`<span class="hdr-data-dow">${HDR_DOW[d.getDay()]}</span><span class="hdr-data-dm">${d.getDate()} de ${HDR_MES[d.getMonth()]}</span>`;
 }
 function renderBoletosPainel(rows){
   const el=document.getElementById('resBoletos');
@@ -13550,7 +13564,7 @@ function pastelAmber(){return isDark()?'#E0B880':'#c08a4a';}
 // o fundo é acinzentado e os botões são brancos).
 function applyThemeChrome(){
   const dark=isDark();
-  const m=document.getElementById('metaTheme'); if(m)m.content=dark?'#1c2638':'#E3E4E7';
+  const m=document.getElementById('metaTheme'); if(m)m.content=dark?'#1c2638':'#F5F5F3';
   const ico=dark
     ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>'
     :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5 6.6 6.6 0 0 0 20.5 13.2Z"/></svg>';
@@ -13605,7 +13619,7 @@ function initPullRefresh(){
   }
   function reset(){arrastando=false;curPull=0;posiciona(0,true);}
   function onStart(e){
-    if(atualizando||modalAberto()||window.scrollY>0)return;
+    if(atualizando||modalAberto()||agScrollY()>0)return;
     const t=e.touches[0];
     startX=t.clientX;startY=t.clientY;curPull=0;arrastando=true;
     icoWrap.classList.remove('ptr-anim');
@@ -13617,7 +13631,7 @@ function initPullRefresh(){
     // Só entra em ação se for CLARAMENTE pra baixo (não confunde com o
     // swipe horizontal de Baixar/Editar das listas, que também escuta
     // touchmove nos mesmos containers).
-    if(dy<=8||Math.abs(dx)>Math.abs(dy)||window.scrollY>0){arrastando=false;posiciona(0,true);return;}
+    if(dy<=8||Math.abs(dx)>Math.abs(dy)||agScrollY()>0){arrastando=false;posiciona(0,true);return;}
     // Resistência: puxar o dobro sobe só metade — achata perto do teto,
     // igual ao puxar-pra-atualizar nativo do iOS/Android.
     curPull=Math.min(PTR_TETO,dy*.5);
@@ -15315,7 +15329,7 @@ function go(id){
   // scroll deixada pela página anterior (o scroll é da janela, comum a
   // todas as .page — sem isso a nova página aparecia "no meio" ou "no
   // final" dependendo de onde o usuário tinha rolado antes).
-  window.scrollTo(0,0);
+  agScrollTo(0,0);
   // Ao entrar em Recebimentos/Lançamentos, a lista já abre no dia de hoje:
   // como a ordem é crescente, rolar para cima mostra os lançamentos antigos
   // e o que vem abaixo ainda vai vencer.
@@ -15337,8 +15351,8 @@ function scrollListaParaHoje(containerId,seletor){
   const alvo=els.find(e=>e.dataset.dia>=hoje)||els[els.length-1];
   const hdr=document.querySelector('.header');
   const off=(hdr?hdr.getBoundingClientRect().height:0)+10;
-  const y=alvo.getBoundingClientRect().top+window.scrollY-off;
-  window.scrollTo(0,Math.max(0,y));
+  const y=alvo.getBoundingClientRect().top+agScrollY()-off;
+  agScrollTo(0,Math.max(0,y));
 }
 function scrollBaixasParaHoje(){ scrollListaParaHoje('baixasContainer','.day-group[data-dia]'); }
 function scrollLancParaHoje(){ scrollListaParaHoje('lancBody','.day-group[data-dia]'); }
@@ -15439,13 +15453,13 @@ async function boot(){
   // Garante o topo mesmo depois do conteúdo renderizar (o navegador pode
   // tentar restaurar a rolagem anterior de novo assim que a altura da
   // página muda com os dados carregados).
-  window.scrollTo(0,0);
+  agScrollTo(0,0);
   // As fontes do Google Fonts podem terminar de carregar DEPOIS deste
   // ponto e trocar a métrica do texto (fonte de reserva → fonte real) —
   // esse reflow é outro gatilho pro navegador "restaurar" a rolagem
   // antiga, igual ao dos dados carregando (comentário acima). document.
   // fonts.ready cobre esse caso; sem suporte, é um no-op inofensivo.
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>window.scrollTo(0,0));
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>agScrollTo(0,0));
 }
 // O fundo escurecido (body.tip-pinned::before) é compartilhado por
 // qualquer popup fixado por clique nesta página (barras do Resumo — .rb —
@@ -15622,11 +15636,11 @@ function setHeaderCompact(hidden){
   hdr.classList.toggle('hdr-compact',hidden);
 }
 (function(){
-  let lastY=window.scrollY,ticking=false;
+  let lastY=agScrollY(),ticking=false;
   function onScroll(){
     ticking=false;
     if(window.innerWidth>760)return;
-    const y=window.scrollY;
+    const y=agScrollY();
     if(y<=8){setHeaderCompact(false);lastY=y;return;}
     if(Math.abs(y-lastY)>4){setHeaderCompact(y>lastY);lastY=y;}
   }
@@ -16120,4 +16134,147 @@ html body :is(#page-baixas,#page-lancamentos) .day-items>:last-child{margin-bott
 html body :is(#page-baixas,#page-lancamentos) .day-items,html body #lancBody .day-items{gap:0!important;row-gap:0!important}
 html body #page-resumo .fat-painel>.fat-painel-cab{background:linear-gradient(180deg,var(--pn-a) 0%,var(--pn-b) 100%)!important;border-bottom:2px solid var(--pn-line)!important;box-shadow:0 7px 10px -9px var(--pn-sh)!important;position:relative;z-index:1}
 </style>
+<style id="agi-estilo-autogest">
+/* [agi-estilo-autogest] AGI no mesmo padrão do AutoGest (30/11/2026):
+   1) rolagem no body (celular): o documento deixa de rolar e o Dock/cabeçalho ficam presos na tela, como no AutoGest (que rola num contêiner interno);
+   2) barra do topo com a mesma altura (36px + área segura), data em 2 linhas, fio dourado e platina #f5f5f3;
+   3) Dock platina com fio dourado, nome só no item ativo, mesmas medidas;
+   4) cabeçalhos da Agenda e dos painéis platina com fio dourado, 38px, textos #2b2c2e e valores #5a4d2a.
+   REVERSÃO: apague este bloco e, no <head>, o script "ag-body-scroll". */
+
+/* ── 1) Rolagem no body (só celular; ligada pela classe ag-body-scroll no <html>) ── */
+@media (max-width:760px){
+  html.ag-body-scroll{ height:100%; overflow:hidden !important; }
+  html.ag-body-scroll body{
+    height:100%; min-height:0 !important;
+    overflow-x:clip; overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch;
+  }
+}
+@media print{
+  html.ag-body-scroll, html.ag-body-scroll body{ height:auto !important; overflow:visible !important; }
+}
+html:not([data-theme="dark"]){ background-color:#F5F5F3; }
+
+/* ── 2) Barra do topo ── */
+html:not([data-theme="dark"]) body:not(#__):not(#__) .header{
+  background-color:#f5f5f3 !important;
+  background-image:linear-gradient(to top,#e4e4e0 0,#e9e9e5 11px,#f0f0ed 23px,#f5f5f3 36px,#f5f5f3 100%) !important;
+  border-bottom:1.5px solid #b8a266 !important;
+  box-shadow:0 6px 16px rgba(80,70,40,.2) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+.hdr-data .hdr-data-dow{ font-weight:700; }
+@media (max-width:760px){
+  html body:not(#__):not(#__) .header{
+    height:calc(env(safe-area-inset-top,0px) + 36px) !important;
+    min-height:calc(env(safe-area-inset-top,0px) + 36px) !important;
+    max-height:calc(env(safe-area-inset-top,0px) + 36px) !important;
+    padding:env(safe-area-inset-top,0px) 10px 2px !important;
+    flex-wrap:nowrap !important; align-items:center !important; gap:8px !important;
+  }
+  html body:not(#__):not(#__) .header .logo{ margin:0 !important; gap:9px !important; min-width:0; flex:0 1 auto; }
+  html body:not(#__):not(#__) .header.hdr-compact .logo{ width:auto !important; overflow:visible !important; }
+  html body:not(#__):not(#__) .header .logo-img{
+    height:20px !important; width:27px !important; object-fit:cover; object-position:left center;
+    flex-shrink:0; position:relative; top:1px;
+  }
+  /* data em 2 linhas, igual ao AutoGest: dia da semana 9px/700 espaçado em caixa alta, dia e mês 14px/600 */
+  html body:not(#__):not(#__) .header .hdr-data{
+    display:flex !important; flex-direction:column; align-items:flex-start; gap:0;
+    line-height:1.1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;
+  }
+  html body:not(#__):not(#__) .header .hdr-data .hdr-data-dow{
+    font-size:9px !important; font-weight:700 !important; letter-spacing:2.2px !important;
+    text-transform:uppercase !important; color:#8a7b4f; line-height:1.1;
+  }
+  html body:not(#__):not(#__) .header .hdr-data .hdr-data-dm{
+    font-size:14px !important; font-weight:600 !important; color:#2b2c2e; margin-top:2px; line-height:1.1;
+  }
+  html[data-theme="dark"] body:not(#__):not(#__) .header .hdr-data .hdr-data-dow{ color:#B08A3A; }
+  html[data-theme="dark"] body:not(#__):not(#__) .header .hdr-data .hdr-data-dm{ color:var(--ink); }
+  /* controles: círculos de 28px, gap 8 */
+  html body:not(#__):not(#__) .header .month-nav{
+    margin-left:auto !important; height:28px; padding:0 2px; border-radius:14px; display:flex; align-items:center; flex-shrink:0;
+  }
+  html body:not(#__):not(#__) .header .mn-btn{ width:24px; height:24px; }
+  html body:not(#__):not(#__) .header .theme-btn-hdr{
+    width:28px; height:28px; margin-left:0 !important; border:0 !important; border-radius:50%; flex-shrink:0;
+  }
+  html body:not(#__):not(#__) .header .theme-btn-hdr svg{ width:16px; height:16px; }
+  html:not([data-theme="dark"]) body:not(#__):not(#__) .header .month-nav,
+  html:not([data-theme="dark"]) body:not(#__):not(#__) .header .theme-btn-hdr{
+    background:rgba(255,255,255,.65) !important;
+    box-shadow:inset 0 0 0 .5px #b8a266,0 3px 8px rgba(80,70,40,.18) !important;
+  }
+  html:not([data-theme="dark"]) body:not(#__):not(#__) .header .mn-label{ color:#2b2c2e !important; }
+  html:not([data-theme="dark"]) body:not(#__):not(#__) .header .mn-btn{ color:#5a4d2a !important; }
+}
+
+/* ── 3) Dock ── */
+@media (max-width:760px){
+  /* nome só no item ativo; o ativo vira cápsula que se expande (ícone + nome) */
+  html body:not(#__):not(#__) #mainDock .ntab:not(.on) .nt-short{ display:none !important; }
+  html body:not(#__):not(#__) #mainDock .ntab.on{
+    flex:2.4 1 0 !important; width:auto !important; flex-direction:row !important; gap:6px !important;
+  }
+  html body:not(#__):not(#__) #mainDock .ntab.on .nt-short{ font-size:11px !important; font-weight:600 !important; }
+  html body:not(#__):not(#__) #mainDock .ntab .nt-ico svg{ stroke-width:2.4px !important; }
+
+  html:not([data-theme="dark"]) body:not(#__):not(#__) #mainDock.nav-tabs{
+    background-color:transparent !important;
+    background-image:linear-gradient(180deg,rgba(236,236,234,.92),rgba(211,211,207,.9)) !important;
+    -webkit-backdrop-filter:blur(24px) saturate(190%) !important; backdrop-filter:blur(24px) saturate(190%) !important;
+    border:0 !important;
+    box-shadow:inset 0 0 0 1px rgba(184,162,102,.75),inset 0 1px 0 #fff,0 10px 26px rgba(80,70,40,.3) !important;
+  }
+  html:not([data-theme="dark"]) body:not(#__):not(#__) #mainDock.nav-tabs::before{
+    content:"" !important; display:block !important; opacity:1 !important;
+    position:absolute !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important; height:auto !important;
+    border-radius:inherit !important; padding:1px !important; pointer-events:none !important; z-index:10 !important;
+    background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.06) 70%) !important;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0) !important;
+    -webkit-mask-composite:xor !important;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0) !important;
+  }
+  html:not([data-theme="dark"]) body:not(#__):not(#__) #mainDock.nav-tabs::after{ display:none !important; }
+  html:not([data-theme="dark"]) body:not(#__):not(#__) #mainDock .ntab,
+  html:not([data-theme="dark"]) body:not(#__):not(#__) #mainDock .ntab.ntab-back{ color:#5a4d2a !important; }
+  html:not([data-theme="dark"]) body:not(#__):not(#__) #mainDock .ntab.on{
+    color:#2b2c2e !important; background:rgba(255,255,255,.9) !important; border:0 !important;
+    box-shadow:0 2px 8px rgba(80,70,40,.25) !important;
+  }
+}
+
+/* ── 4) Cabeçalhos da Agenda e dos painéis (tema claro) ── */
+html:not([data-theme="dark"]) body:not(#__):not(#__) :is(.agb-col > .agb-col-hd,.fat-painel-cab,.card-hd,.prem-card-head){
+  background-color:#eeeeea !important;
+  background-image:linear-gradient(180deg,rgba(245,245,243,.97),rgba(228,228,224,.95)) !important;
+  border:0 !important; border-bottom:0 !important;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(184,162,102,.75),0 6px 10px -8px rgba(80,70,40,.3) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  color:#2b2c2e !important;
+}
+html:not([data-theme="dark"]) body:not(#__):not(#__) :is(.agb-col > .agb-col-hd,.fat-painel-cab,.card-hd,.prem-card-head) :is(h2,.agb-dow,.agb-dom,.hdr-title){
+  color:#2b2c2e !important; text-shadow:none !important;
+}
+html:not([data-theme="dark"]) body:not(#__):not(#__) :is(.agb-col-hd .agb-dh-in,.agb-col-hd .agb-dh-in-pago,.agb-col-hd .agb-dh-out,.fat-painel-total,.card-hd .sub){
+  color:#5a4d2a !important; font-weight:700 !important; text-shadow:none !important;
+}
+html:not([data-theme="dark"]) body:not(#__):not(#__) #page-resumo .agb-col.agb-atrasados > .agb-col-hd .agb-dow,
+html:not([data-theme="dark"]) body:not(#__):not(#__) #page-resumo .agb-col.agb-atrasados > .agb-col-hd .agb-atrasados-seta{ color:#B42318 !important; }
+html:not([data-theme="dark"]) body:not(#__):not(#__) :is(.agb-col-hd .agb-agenda-calendar,.fat-painel-cab > svg,.agi-panel-icon){ color:#8a7b4f !important; }
+
+/* mesma altura do AutoGest (38px) e mesmas fontes no cabeçalho do dia */
+body:not(#__):not(#__) #page-resumo .agb-col > .agb-col-hd,
+body:not(#__):not(#__) #page-resumo .fat-painel-cab,
+body:not(#__):not(#__) #page-resumo .card > .card-hd:first-child:not(:has(select,input,button)):not(.card-donut .card-hd):not(#cardFaturamentoMensal > .card-hd){
+  height:38px !important; min-height:38px !important; max-height:38px !important;
+}
+body:not(#__):not(#__) #page-resumo .agb-col > .agb-col-hd .agb-dow{ font-size:12px !important; font-weight:700 !important; }
+body:not(#__):not(#__) #page-resumo .agb-col > .agb-col-hd .agb-dom{ font-size:11.5px !important; font-weight:600 !important; }
+body:not(#__):not(#__) #page-resumo .agb-col > .agb-col-hd .agb-dh-in,
+body:not(#__):not(#__) #page-resumo .agb-col > .agb-col-hd .agb-dh-out{ font-size:11.5px !important; }
+</style>
+
 </html>
