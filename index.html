@@ -8390,7 +8390,7 @@ function dayTotalHtml(dia,origem,cls,inner){
 // Cabeçalho de um dia: dia da semana, data, etiqueta HOJE/VENCIDO, quantos
 // lançamentos e o somatório. Compartilhado pelas duas telas pra que a
 // divisão por data se leia igual nas duas.
-function dayHeaderHtml(dia,n,totalHtml){
+function dayHeaderHtml(dia,n,totalHtml,semQtd){
   const hoje=td();
   const semData=dia==='Sem data';
   const isHoje=dia===hoje, isVencDia=!semData&&dia<hoje;
@@ -8406,7 +8406,7 @@ function dayHeaderHtml(dia,n,totalHtml){
       ${tile}
       <div class="day-info">
         <div class="day-weekday ${titCls}">${semData?'Sem data':WDF[new Date(dia+'T12:00:00').getDay()]}</div>
-        <div class="day-title">${semData?'':dataTxt+' · '}${n} lançamento${n===1?'':'s'}</div>
+        <div class="day-title">${semQtd?(semData?'':dataTxt):(semData?'':dataTxt+' · ')+n+' lançamento'+(n===1?'':'s')}</div>
       </div>
       ${tag}
       ${totalHtml}
@@ -8636,7 +8636,7 @@ function renderLanc(){
   const totEl=document.getElementById('lf-total');
   totEl.innerHTML=avisoLocacoesComissaoHtml()+(rows.length?`<div class="search-total" style="margin-bottom:10px">
     <div class="st-blk">
-      <div class="st-main"><span>${rows.length} lançamento${rows.length===1?'':'s'}</span><span class="st-val">${fR(totLiq)}</span></div>
+      <div class="st-main"><span>Total</span><span class="st-val">${fR(totLiq)}</span></div>
       <div class="st-sub"><span class="st-pago">Pago ${fR(totP)}</span><span class="st-pend">Saldo ${fR(totS)}</span></div>
     </div>
   </div>`:'');
@@ -8707,7 +8707,7 @@ function lancDiasHtml(rows,all){
     });
     const corpo=partes.map(p=>p.html!=null?p.html:lcAtalhoContratoHtml(p.its,p.k,ancora.get(p.k)==='Sem data'?'':ancora.get(p.k),'lcct-l-')).join('');
     return `<div class="day-group${passado?' passado':''}" data-dia="${dia}">
-      ${dayHeaderHtml(dia,items.length,totalStr)}
+      ${dayHeaderHtml(dia,items.length,totalStr,true)}
       <div class="day-items">${corpo}</div>
     </div>`;
   }).join('');
@@ -13138,7 +13138,7 @@ function buscaGroupedHtml(grupos,fecharBusca){
       const nomeMes=mesKey?MESF[parseInt(mesKey.slice(5,7),10)-1]+' de 20'+mesKey.slice(2,4):'Sem vencimento';
       mesHtml=`<div class="search-total srow-mes-tot">
         ${tlMes}
-        <div class="day-info"><div class="day-weekday">${nomeMes}</div><div class="day-title">${t.n} lançamento${t.n===1?'':'s'}</div><div class="st-sub"><span class="st-pago">Pago ${fR(t.pago)}</span><span class="st-pend">Pendente ${fR(t.pend)}</span></div></div>
+        <div class="day-info"><div class="day-weekday">${nomeMes}</div><div class="st-sub"><span class="st-pago">Pago ${fR(t.pago)}</span><span class="st-pend">Pendente ${fR(t.pend)}</span></div></div>
         <span class="day-total liq">${fR(t.liq)}</span>
       </div>`;
     }
@@ -15718,6 +15718,41 @@ iniciarApp();
   agendar();
 })();
 </script>
+<style id="busca-lanc-igual-receber">
+/* Busca e Lançamentos = Receber: mesmos cartões, mesmos tamanhos de texto, sem quantidade de lançamentos */
+/* fundo da observação (📝) só do tamanho do texto, não a linha toda */
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-body>.pcard-obs,
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-info-row>.pcard-obs{align-self:flex-start!important;width:fit-content!important;max-width:100%!important;flex:0 0 auto!important}
+/* cabeçalho do contrato igual ao da Receber: forma de pagamento em pílula e período (saída → retorno) visível */
+html body #page-lancamentos .lc-ct .lc-ct-hd .pcard-tags .tag-forma.tag-forma,
+html body #mSearch .lc-ct .lc-ct-hd .pcard-tags .tag-forma.tag-forma{background:var(--surface)!important;color:var(--ink)!important;padding:4px 12px!important;border-radius:20px!important;font-size:12px!important;font-weight:600!important}
+html body #page-lancamentos .lc-ct .lc-ct-hd .pcard-meta.pcard-meta,
+html body #mSearch .lc-ct .lc-ct-hd .pcard-meta.pcard-meta{display:flex!important}
+/* saldo abaixo do total do contrato, como na Receber */
+html body #page-lancamentos .lc-ct .lc-ct-foot-r .pcard-parcial-sub[style*="var(--red)"]{display:block!important}
+/* cabeçalho do mês na busca: sem fundo de faixa, só o texto */
+html body #mSearch .search-total.srow-mes-tot,
+html body #mSearch .search-total.srow-mes-tot .day-info,
+html body #mSearch .search-total.srow-mes-tot .st-sub{background:none!important;box-shadow:none!important;border:0!important}
+/* escala de texto única (igual à Receber): 12 etiquetas · 13 apoio · 15 títulos · 16 nome e valores · 20 total */
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec-l b,
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec-r b{font-size:15px!important;font-weight:600!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec-p,
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-parcial-sub,
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-parcial-sub b,
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-foot-l small,
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-ajust,
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .srow-mes-tot .st-sub,
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .srow-mes-tot .st-sub span,
+html body #lf-total .st-sub,html body #lf-total .st-sub span{font-size:13px!important;font-weight:500!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec-here{font-size:13px!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-hd .pcard-tags>span:not(.ddot):not(.tag){font-size:13px!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-parc,
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-fora-tag{font-size:12px!important}
+html body :is(#page-lancamentos,#mSearch) .srow-mes-tot .day-weekday,
+html body :is(#page-lancamentos,#mSearch) .srow-mes-tot .day-total,
+html body #lf-total .st-main,html body #lf-total .st-main span,html body #lf-total .st-val{font-size:15px!important;font-weight:600!important}
+</style>
 </body>
 <style id="cabecalhos-padrao-refinado">
 /* AGI idêntica ao AutoGest: (1) Agenda — o dia é um painel único, quase transparente e sem
@@ -16031,5 +16066,14 @@ html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-parcial-sub{font-s
 html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-foot-l{font-size:14px!important}
 html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-foot-l small,html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-ajust{font-size:12px!important}
 html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-tot{font-size:20px!important}
+/* linhas (Locação, Comissão…) em caixinha igual à da Receber, nas 3 telas */
+html body :is(#page-lancamentos,#mSearch) .lc-ct .lc-ct-itens{gap:9px!important}
+html body :is(#page-lancamentos,#mSearch) .lc-ct .lc-ct-itens .swipe.lc-ct-sw .pcard.lc-ct-item.lc-ct-item{padding:9px 12px 9px 14px!important;margin:0!important;gap:10px!important;min-height:0!important;border:1px solid rgba(0,0,0,.07)!important;border-radius:12px!important;background:var(--card)!important;box-shadow:0 1px 3px rgba(0,0,0,.05)!important}
+html[data-theme="dark"] :is(#page-lancamentos,#mSearch) .lc-ct .lc-ct-itens .swipe.lc-ct-sw .pcard.lc-ct-item.lc-ct-item{border-color:rgba(255,255,255,.09)!important;box-shadow:none!important}
+html body :is(#page-lancamentos,#mSearch) .lc-ct .lc-ct-itens .swipe.lc-ct-sw::before,
+html body :is(#page-lancamentos,#mSearch) .lc-ct .lc-ct-itens .swipe.lc-ct-sw::after{display:none!important}
+/* cabeçalho da parcela: valor nunca quebra em duas linhas */
+html body :is(#page-lancamentos,#mSearch) .rp-sec-r{flex:none!important;white-space:nowrap!important}
+html body :is(#page-lancamentos,#mSearch) .rp-sec-r b{white-space:nowrap!important}
 </style>
 </html>
