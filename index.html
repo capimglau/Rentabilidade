@@ -16288,4 +16288,28 @@ body:not(#__):not(#__) #page-resumo .agb-col > .agb-col-hd .agb-dh-out{ font-siz
   html, body{ overscroll-behavior-y:none !important; }
 }
 </style>
+
+<style id="agi-cab-faturamento-filtros">
+/* [agi-cab-faturamento-filtros] (1) Cabeçalho do "Faturamento mensal" no mesmo padrão dos demais painéis: ponta a ponta no cartão,
+   mesmas cores, fonte e relevo — só que com altura livre, porque abriga os filtros. (2) Pílula de filtros acima da Agenda
+   com a mesma cor do cabeçalho. REVERSÃO: apague este bloco. */
+#page-resumo #cardFaturamentoMensal > .card-hd{
+  box-sizing:border-box; margin:-20px -22px 16px !important; padding:6px 22px 8px !important;
+  min-height:36px !important; height:auto !important; max-height:none !important;
+  border-radius:var(--rl) var(--rl) 0 0; gap:6px 12px; position:relative; z-index:1;
+  font-size:12px; font-weight:700; line-height:1.15;
+}
+#page-resumo #cardFaturamentoMensal > .card-hd > span{ font-size:12px; font-weight:700; line-height:1.15; color:#2b2c2e; align-self:center; }
+html[data-theme="dark"] #page-resumo #cardFaturamentoMensal > .card-hd{ background:var(--agi-hd) !important; border-bottom:1px solid var(--agi-hl) !important; box-shadow:var(--agi-hx) !important; }
+html[data-theme="dark"] #page-resumo #cardFaturamentoMensal > .card-hd > span{ color:var(--ink); }
+@media (max-width:760px){
+  #page-resumo #cardFaturamentoMensal > .card-hd{ margin:-18px -18px 14px !important; padding:6px 18px 8px !important; }
+}
+html:not([data-theme="dark"]) body:not(#__):not(#__) #page-resumo .agb-pilula{
+  background-color:#eeeeea !important;
+  background-image:linear-gradient(180deg,rgba(245,245,243,.97),rgba(228,228,224,.95)) !important;
+  box-shadow:inset 0 0 0 .5px #b8a266,inset 0 1px 0 #fff,0 6px 10px -8px rgba(80,70,40,.3) !important;
+}
+html[data-theme="dark"] body #page-resumo .agb-pilula{ background:var(--agi-hd) !important; box-shadow:var(--agi-hx) !important; }
+</style>
 </html>
