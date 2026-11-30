@@ -12962,10 +12962,11 @@ function lcContratoHtml(g,fecharBusca,opt){
       const lbl=d?(d===hoje?'hoje · ':'')+fDM(d):'sem data';
       const parcelas=[...new Set(its.map(({r})=>{const p=agbParcelaInfo(r);return p?`${p.atual}/${p.total}`:null;}).filter(Boolean))];
       const cabParcelas=parcelas.length?`<span class="lc-ct-parcelas">${parcelas.map(p=>`<span class="lc-parc" title="Parcela ${p.replace('/',' de ')}">Parcela ${p}</span>`).join('')}</span>`:'';
-      return `<section class="lc-parcela-card${okD?' ok':vencD?' venc':(d===hoje?' hoje':'')}${its.length===1?' unica':''}" aria-label="${parcelas.length?'Parcela '+parcelas.join(', '):'Pagamento'} — ${d?fDM(d):'sem data'}"><div class="lc-ct-dt${okD?' ok':vencD?' venc':(d===hoje?' hoje':'')}">
-        <span class="lc-ct-dt-l"><span class="agi-prev-lbl">Previsão de pagamento</span><b>${lbl}</b>${cabParcelas}${opt.anchorDia!=null&&opt.anchorDia===d?'<i class="lc-ct-dt-here">neste dia</i>':''}</span>
-        <span class="lc-ct-dt-r">${parD?`<button type="button" class="lc-ct-ajust" onclick="event.stopPropagation();ajustarTotalContrato(${parD.loc.i},${parD.com.i})">✎ Ajustar total</button>`:''}${pagosD.length?`<button type="button" class="lc-ct-ajust" onclick="event.stopPropagation();reverterPagamentoLote([${pagosD.join(',')}])">↺ Reverter</button>`:''}<span>${fR(tot)}</span></span>
-      </div>`+`<div class="lc-ct-itens">${its.map(linha).join('')}</div></section>`;
+      const multi=datas.length>1;
+      const aqui=opt.anchorDia!=null&&opt.anchorDia===d;
+      const btns=`${parD?`<button type="button" class="lc-ct-ajust" onclick="event.stopPropagation();ajustarTotalContrato(${parD.loc.i},${parD.com.i})">✎ Ajustar total</button>`:''}${pagosD.length?`<button type="button" class="lc-ct-ajust" onclick="event.stopPropagation();reverterPagamentoLote([${pagosD.join(',')}])">↺ Reverter</button>`:''}`;
+      const hdrD=multi?`<div class="rp-sec-h"><span class="rp-sec-l"><b>${lbl}</b>${parcelas.length?`<span class="rp-sec-p">Parcela ${parcelas.join(', ')}</span>`:''}${aqui?'<i class="rp-sec-here">neste dia</i>':''}</span><span class="rp-sec-r">${multi?btns:''}<b>${fR(tot)}</b></span></div>`:'';
+      return `<section class="rp-sec${okD?' ok':vencD?' venc':''}">${hdrD}<div class="lc-ct-itens">${its.map(linha).join('')}</div></section>`;
     }).join('');
   }else{
     corpo=`<div class="lc-ct-itens">${itens.map(linha).join('')}</div>`;
@@ -16002,5 +16003,33 @@ html[data-theme="dark"] #page-baixas .search-input,html[data-theme="dark"] #page
 #page-baixas .search-input:focus,#page-lancamentos .search-input:focus,#mSearch .search-input:focus{box-shadow:0 0 0 2px rgba(31,95,168,.28)}
 .lf-searchbar{margin-bottom:14px}
 #lf-total .search-total{background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 10px 26px -16px rgba(20,35,70,.3),0 0 0 .5px rgba(20,25,43,.07);margin-bottom:18px!important}
+</style>
+<style id="receber-lanc-premium-2">
+/* placa íntegra (vence as regras antigas que zeravam o padding) */
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .placa.placa.placa{position:relative!important;display:inline-block!important;flex:none;min-width:0!important;padding:10px 8px 2px!important;background:#fff!important;color:#12141c!important;border:1.5px solid #1a1d27!important;border-radius:6px!important;font:700 13px/1.05 ui-monospace,"SF Mono",Menlo,monospace!important;letter-spacing:.09em!important;overflow:hidden!important;text-align:center!important;box-shadow:none!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .placa.placa.placa::before{content:"BRASIL";position:absolute;left:0;right:0;top:0;height:7px;background:#1f4fa0;color:#fff;font:700 5px/7px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.22em;text-indent:.22em}
+/* Lançamentos = Receber: sem selo "Mesmo contrato", sem trilho, uma coluna */
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-vinc{display:none!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-parcelas-grid{display:block!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec+.rp-sec{margin-top:18px}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 9px}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec-l{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec-l b,html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec-r b{font-size:15px;font-weight:650;color:var(--ink)}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec.venc .rp-sec-l b{color:var(--red)}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec.ok .rp-sec-l b{color:var(--green)}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec-p{font-size:13px;color:var(--ink3)}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec-here{font-style:normal;font-size:12px;font-weight:600;color:var(--blue)}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .rp-sec-r{display:flex;align-items:center;gap:8px}
+/* escala de texto única: nada abaixo de 12px */
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-name{font-size:16px!important;font-weight:600!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-meta,html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-meta span,html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-meta b{font-size:13px!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-hd .pcard-tags>span[style]{font-size:13px!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .tag,html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-pago-tag,html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-fora-tag{font-size:12px!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-obs{font-size:13px!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-value{font-size:16px!important;font-weight:650!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .pcard-parcial-sub{font-size:12.5px!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-foot-l{font-size:14px!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-foot-l small,html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-ajust{font-size:12px!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct-tot{font-size:20px!important}
 </style>
 </html>
