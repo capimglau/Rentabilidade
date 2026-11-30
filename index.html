@@ -8590,14 +8590,13 @@ function bxContratoHtml(grp,dia,isHoje,isVencDia){
         <span class="placa">${esc(r0.placa)}</span>
         <span class="pcard-name">${esc(r0.cliente||'—')}</span>
       </div>
-      <div class="pcard-tags">
-        <span class="ddot" style="background:${col}"></span>
-        <span style="font-size:11.5px;color:var(--ink3)">${esc(donos.join(' · '))}</span>
-        <span class="tag tag-forma">${fFormaLabel(r0.forma)}</span>
+      <div class="ct-info">
+        <div class="ct-row"><span class="ct-k">Proprietário</span><span class="ct-v"><span class="ddot" style="background:${col}"></span>${esc(donos.join(' · '))}</span></div>
+        <div class="ct-row"><span class="ct-k">Pagamento</span><span class="ct-v">${fFormaLabel(r0.forma)}</span></div>
+        <div class="ct-row"><span class="ct-k">Período</span><span class="ct-v">${fDM(r0.saida)} → ${fDM(r0.retorno)}</span></div>
+        ${dia&&dia!=='Sem data'?`<div class="ct-row"><span class="ct-k">Vencimento</span><span class="ct-v ct-venc">${fDM(dia)}</span></div>`:''}
       </div>
-      <div class="pcard-meta">
-        <span>🗓 ${fDM(r0.saida)} → ${fDM(r0.retorno)}</span>${dia&&dia!=='Sem data'?` <span>Vencimento <b style="color:var(--red);font-weight:700">${fDM(dia)}</b></span>`:''}
-      </div>
+      <div class="ct-sec">Valores</div>
     </div>
     <div class="lc-ct-itens">${linhas}</div>
     ${aviso}
@@ -12992,15 +12991,13 @@ function lcContratoHtml(g,fecharBusca,opt){
         <span class="placa">${esc(r0.placa)}</span>
         <span class="pcard-name">${esc(r0.cliente||'—')}</span>
       </div>
-      <div class="pcard-tags">
-        <span class="ddot" style="background:${col}"></span>
-        <span style="font-size:11.5px;color:var(--ink3)">${esc(donos.join(' · '))}</span>
-        <span class="tag tag-forma">${fFormaLabel(r0.forma)}</span>
+      <div class="ct-info">
+        <div class="ct-row"><span class="ct-k">Proprietário</span><span class="ct-v"><span class="ddot" style="background:${col}"></span>${esc(donos.join(' · '))}</span></div>
+        <div class="ct-row"><span class="ct-k">Pagamento</span><span class="ct-v">${formas.length>1?'Várias formas':fFormaLabel(r0.forma)}</span></div>
+        ${ehContrato?`<div class="ct-row"><span class="ct-k">Período</span><span class="ct-v">${fDM(r0.saida)} → ${fDM(r0.retorno)}</span></div>`:''}
+        ${multiData?'':`<div class="ct-row"><span class="ct-k">Vencimento</span><span class="ct-v ct-venc">${r0.prev_pgto?fDM(r0.prev_pgto):'Sem data'}</span></div>`}
       </div>
-      <div class="pcard-meta">
-        ${ehContrato?`<span>🗓 ${fDM(r0.saida)} → ${fDM(r0.retorno)}</span>`:''}
-        ${multiData?'':`<span>Vencimento <b style="color:var(--red);font-weight:700">${r0.prev_pgto?fDM(r0.prev_pgto):'Sem data'}</b></span>`}
-      </div>
+      <div class="ct-sec">Valores</div>
     </div>
     <div class="lc-parcelas-grid">${corpo}</div>
     ${aviso}
@@ -16077,6 +16074,28 @@ html body :is(#page-lancamentos,#mSearch) .rp-sec-r{flex:none!important;white-sp
 html body :is(#page-lancamentos,#mSearch) .rp-sec-r b{white-space:nowrap!important}
 /* data da parcela 1px menor e valor da parcela alinhado com o valor das linhas */
 html body :is(#page-lancamentos,#mSearch) .rp-sec-l b{font-size:14px!important}
-html body :is(#page-lancamentos,#mSearch) .lc-ct .rp-sec-h{margin-right:0!important;padding-right:13px!important}
+html body :is(#page-lancamentos,#mSearch) .lc-ct .rp-sec-h{margin-left:0!important;margin-right:0!important;padding-left:18px!important;padding-right:13px!important}
+/* ── contrato organizado em blocos: cliente · dados · valores · total, com espaçamento padrão ── */
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct .lc-ct-hd{display:flex!important;flex-direction:column!important;gap:0!important;padding:18px 18px 0!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .ct-info{margin:14px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .ct-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .ct-row+.ct-row{border-top:1px solid var(--line)}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .ct-k{font-size:13px;color:var(--ink3);font-weight:500}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .ct-v{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--ink);text-align:right}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .ct-v.ct-venc{color:var(--red)}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .ct-sec{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:18px 0 10px}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct .lc-ct-itens,
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct .lc-parcelas-grid{padding-bottom:4px}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct .rp-sec+.rp-sec{margin-top:20px!important}
+html body :is(#page-baixas,#page-lancamentos,#mSearch) .lc-ct .lc-ct-foot{margin-top:6px!important;padding:16px 18px 18px!important}
+/* espaço padrão entre cartões: 22px em Receber, Lançamentos e Busca */
+html body :is(#page-baixas,#page-lancamentos) .day-items>.lc-ct,
+html body :is(#page-baixas,#page-lancamentos) .day-items>.swipe,
+html body :is(#page-baixas,#page-lancamentos) .day-items>.lc-ct-stub,
+html body #mSearch #searchResults>.lc-ct,
+html body #mSearch #searchResults>.swipe,
+html body #mSearch #searchResults>.lc-ct-stub{margin-top:0!important;margin-bottom:22px!important}
+html body :is(#page-baixas,#page-lancamentos) .day-items>:last-child{margin-bottom:0!important}
+html body :is(#page-baixas,#page-lancamentos) .day-items,html body #lancBody .day-items{gap:0!important;row-gap:0!important}
 </style>
 </html>
