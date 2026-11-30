@@ -12,7 +12,8 @@
    REVERSÃO: apague este script (a classe nunca é posta e tudo volta a rolar no documento). */
 (function(){
   var mq=window.matchMedia('(max-width:760px)');
-  function sync(){ document.documentElement.classList.toggle('ag-body-scroll',mq.matches); }
+  var ATIVO=false; /* false = rola o documento (preenche a tela toda, sem faixa abaixo do Dock). true = rola o <body> (modo antigo) */
+  function sync(){ document.documentElement.classList.toggle('ag-body-scroll',ATIVO&&mq.matches); }
   sync();
   if(mq.addEventListener) mq.addEventListener('change',sync); else if(mq.addListener) mq.addListener(sync);
   function on(){ return document.documentElement.classList.contains('ag-body-scroll'); }
@@ -10940,7 +10941,7 @@ function frRenderData(){
       const pend=document.createElement('span');pend.className='fat-barra-restante'+(pago>0.005?' fat-pend-com-pago':'');pend.style.width=(it.value>0?100*pendNormal/it.value:0)+'%';
       const atraso=document.createElement('span');atraso.className='fat-barra-atraso-mes';atraso.style.width=(it.value>0?100*atrasoMes/it.value:0)+'%';
       const sombra=document.createElement('span');sombra.className='fat-barra-sombra';
-      faixa.append(cheio,pend,atraso,sombra);faixa.style.setProperty('--tubo-p','max(56px,'+(Math.max(0,it.value)/maiorBarra*100).toFixed(2)+'%)');
+      faixa.append(cheio,pend,atraso,sombra);faixa.style.setProperty('--tubo-p','max(6%,'+(Math.max(0,it.value)/maiorBarra*100).toFixed(2)+'%)');
       if(atrasoAntigo>0.005){
         // Marca discreta dentro do tubo: não aumenta a linha nem altera seu comprimento.
         const marca=document.createElement('span');marca.className='fat-barra-atraso-antigo';
@@ -15768,15 +15769,16 @@ html body #lf-total .st-main,html body #lf-total .st-main span,html body #lf-tot
 /* ── Painéis com tubos no padrão da Estilo: nome em cima, valor à direita, tubo fino embaixo (efeito/brilho atual mantido) ── */
 :root{--pn-a:#f7f7f4;--pn-b:#e7e7e1;--pn-line:#c9b98c;--pn-ink:#3d3a25;--pn-sub:#807a5c;--pn-sh:rgba(70,64,32,.26)}
 html[data-theme="dark"]{--pn-a:#2e2e2a;--pn-b:#232320;--pn-line:#6f6339;--pn-ink:#ece6c9;--pn-sub:#b9b08a;--pn-sh:rgba(0,0,0,.45)}
-html body #page-resumo .fat-painel-lista{padding:6px 20px 20px!important;gap:0!important}
-html body #page-resumo .fat-painel-lista .fat-barra-linha{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"nome valor" "tubo tubo"!important;align-items:end!important;column-gap:12px!important;row-gap:7px!important;padding:14px 0 0!important;min-height:0!important;width:100%!important}
-html body #page-resumo .fat-painel-lista .fat-barra-nome{grid-area:nome;position:static!important;inset:auto!important;transform:none!important;display:block!important;z-index:auto!important;max-width:none!important;min-width:0;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--ink)!important;font-size:16px!important;font-weight:500!important;letter-spacing:0!important;text-shadow:none!important;background:none!important;padding:0!important}
-html body #page-resumo .fat-painel-lista .fat-barra-valor{grid-area:valor;justify-self:end;flex:none!important;text-align:right!important;font-size:16px!important;font-weight:700!important;line-height:1.15;color:var(--ink)!important}
-html body #page-resumo .fat-painel-lista .fat-barra-valor .fat-valor-principal{display:inline-flex;align-items:baseline;gap:6px}
+html body #page-resumo .fat-painel-lista{padding:14px 20px 18px!important;gap:9px!important}
+html body #page-resumo .fat-painel-lista .fat-barra-linha{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"nome valor" "tubo tubo"!important;align-items:start!important;column-gap:10px!important;row-gap:5px!important;padding:0!important;min-height:0!important;width:100%!important}
+html body #page-resumo .fat-painel-lista .fat-barra-nome{grid-area:nome;position:static!important;inset:auto!important;transform:none!important;display:block!important;z-index:auto!important;max-width:none!important;min-width:0;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--ink)!important;font-size:13px!important;line-height:1.2!important;font-weight:500!important;letter-spacing:0!important;text-shadow:none!important;background:none!important;padding:0!important}
+html body #page-resumo .fat-painel-lista .fat-barra-valor{grid-area:valor;justify-self:end;flex:none!important;text-align:right!important;font-size:12.5px!important;font-weight:600!important;line-height:1.15;color:var(--ink)!important}
+html body #page-resumo .fat-painel-lista .fat-barra-valor .fat-valor-principal{display:inline-flex;align-items:baseline;gap:0}
 html body #page-resumo .fat-painel-lista .fat-barra-valor .fat-valor-principal:not(:has(.fat-valor-ok)){color:inherit}
-html body #page-resumo .fat-painel-lista .fat-valor-ok{color:#1f7a4d!important;font-weight:800;margin:0!important;font-size:16px}
-html body #page-resumo .fat-painel-lista .fat-barra-valor small,html body #page-resumo .fat-painel-lista .fat-barra-valor .cts{font-size:12px;font-weight:600;color:var(--ink3)}
-html body #page-resumo .fat-painel-lista .fat-barra-faixa{grid-area:tubo;height:8px!important;min-height:0!important;width:var(--tubo-p,100%)!important;min-width:0!important;max-width:100%!important;flex:none!important;border-radius:999px!important}
+html body #page-resumo .fat-painel-lista .fat-valor-ok{color:#1f7a4d!important;font-weight:800;margin:0 4px 0 0!important;font-size:inherit}
+html body #page-resumo .fat-painel-lista .fat-barra-valor small,html body #page-resumo .fat-painel-lista .fat-barra-valor .cts{font-size:10.5px;font-weight:600;color:var(--ink3)}
+html body #page-resumo .fat-painel-lista .fat-barra-valor .fat-valor-principal span[style]{font-size:.6em!important}
+html body #page-resumo .fat-painel-lista .fat-barra-faixa{grid-area:tubo;height:7px!important;min-height:0!important;width:var(--tubo-p,100%)!important;min-width:0!important;max-width:100%!important;flex:none!important;border-radius:999px!important}
 html body #page-resumo .fat-painel-lista .fat-barra-faixa>*{border-radius:inherit}
 html body #page-resumo .fat-painel-lista .fat-barra-linha+.fat-barra-linha{border-top:0}
 /* cabeçalho único (cor da imagem) em todos os painéis */
@@ -16277,4 +16279,13 @@ body:not(#__):not(#__) #page-resumo .agb-col > .agb-col-hd .agb-dh-in,
 body:not(#__):not(#__) #page-resumo .agb-col > .agb-col-hd .agb-dh-out{ font-size:11.5px !important; }
 </style>
 
+
+<style id="agi-sem-elastico">
+/* [agi-sem-elastico] Dock e barra do topo não "andam" no puxão elástico do iOS: o bounce do documento
+   é desligado (overscroll-behavior), em vez de travar html/body com height:100% — que deixava uma faixa
+   vazia abaixo do Dock. REVERSÃO: apague este bloco (e ponha ATIVO=true no script ag-body-scroll do <head>). */
+@media (max-width:760px){
+  html, body{ overscroll-behavior-y:none !important; }
+}
+</style>
 </html>
