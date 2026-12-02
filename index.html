@@ -4872,27 +4872,27 @@ html[data-theme="dark"] #page-resumo .fat-barra-pct {
 }
 
 /* Dashboard — disponibilidade da frota: cartões compactos e placa Mercosul */
-.ag-frota-dash{padding:0 0 10px;overflow:hidden}
-.ag-frota-head{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:color-mix(in srgb,var(--blue) 6%,var(--card));border-bottom:1px solid var(--line);margin-bottom:9px}
-.ag-frota-head h2{font-size:14px;font-weight:700;line-height:1.25;color:var(--ink);margin:0;flex:1 1 160px}
+.ag-frota-dash{padding:11px 13px 10px;overflow:hidden}
+.ag-frota-head{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.ag-frota-head>span{font-size:13px;font-weight:650;letter-spacing:0;color:var(--ink)}
 .ag-frota-head strong{font-size:13px;font-weight:650;color:var(--ink2);text-align:right}
 .ag-frota-ordem{max-width:145px;min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink2);font-size:11px}
-.ag-frota-grade{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:74px;gap:7px 5px;overflow-x:auto;padding:2px 13px 7px;scrollbar-width:thin}
-.ag-frota-veic{width:74px;min-height:118px;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 3px 4px;gap:4px;background:var(--card)}
-.ag-frota-carro{position:relative;width:48px;height:72px;border-radius:11px 11px 8px 8px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:7px 0;box-sizing:border-box;box-shadow:inset 0 0 0 2px rgba(0,0,0,.10),0 1px 2px rgba(0,0,0,.14)}
-.ag-frota-carro:before,.ag-frota-carro:after{content:"";display:block;width:32px;height:13px;border-radius:4px;background:rgba(0,0,0,.28)}
+.ag-frota-grade{display:flex;gap:5px;overflow-x:auto;padding:2px 0 7px;scrollbar-width:thin}
+.ag-frota-veic{flex:0 0 57px;min-height:91px;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 3px 4px;gap:4px;background:var(--card)}
+.ag-frota-carro{position:relative;width:37px;height:55px;border-radius:11px 11px 8px 8px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:7px 0;box-sizing:border-box;box-shadow:inset 0 0 0 2px rgba(0,0,0,.10),0 1px 2px rgba(0,0,0,.14)}
+.ag-frota-carro:before,.ag-frota-carro:after{content:"";display:block;width:25px;height:10px;border-radius:4px;background:rgba(0,0,0,.28)}
 .ag-frota-veic.ocupado .ag-frota-carro{background:#0b8045}
 .ag-frota-veic.disponivel .ag-frota-carro{background:#145bd2}
 .ag-frota-veic.volta .ag-frota-carro{background:#c52b22}
-.ag-frota-info{width:100%;min-height:26px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.ag-frota-info{width:100%;min-height:20px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 /* Placa no mesmo padrão visual Mercosul da tela de Lançamentos: faixa azul BRASIL e caracteres pretos em fundo branco. */
-.ag-frota-info .placa{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:25px;padding:7px 2px 2px;min-width:0;background:#fff;color:#151515;border:1.4px solid #20252c;border-radius:4px;font:800 10px/1 'DM Mono','SF Mono',monospace;letter-spacing:.025em;white-space:nowrap;box-shadow:0 1px 1px #0002;overflow:hidden}
-.ag-frota-info .placa:before{content:'BRASIL';position:absolute;top:0;left:0;right:0;height:7px;background:#164b9b;color:#fff;text-align:center;font:700 5px/7px 'IBM Plex Sans',sans-serif;letter-spacing:.12em}
+.ag-frota-info .placa{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:19px;padding:5px 1px 1px;min-width:0;background:#fff;color:#151515;border:1.4px solid #20252c;border-radius:4px;font:800 8px/1 'DM Mono','SF Mono',monospace;letter-spacing:.025em;white-space:nowrap;box-shadow:0 1px 1px #0002;overflow:hidden}
+.ag-frota-info .placa:before{content:'BRASIL';position:absolute;top:0;left:0;right:0;height:5px;background:#164b9b;color:#fff;text-align:center;font:700 4px/5px 'IBM Plex Sans',sans-serif;letter-spacing:.12em}
 .ag-frota-texto{font-size:9px;font-weight:600;color:var(--ink2);line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ag-frota-legenda{display:flex;gap:6px;flex-wrap:wrap;padding:6px 13px 0}
+.ag-frota-legenda{display:flex;gap:6px;flex-wrap:wrap;padding-top:6px}
 .ag-frota-legenda span{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:16px;padding:4px 8px;font-size:10.5px;font-weight:600;color:var(--ink2)}
 .ag-frota-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 8px}
-@media(max-width:600px){.ag-frota-head{padding:11px 12px}.ag-frota-head h2{font-size:13px}.ag-frota-head strong{font-size:11.5px}.ag-frota-ordem{max-width:122px;font-size:10px}.ag-frota-grade{grid-auto-columns:70px}.ag-frota-veic{width:70px;min-height:112px}.ag-frota-carro{width:44px;height:68px}}
+@media(max-width:600px){.ag-frota-head>span{font-size:12px}.ag-frota-head strong{font-size:11.5px}.ag-frota-ordem{max-width:122px;font-size:10px}.ag-frota-veic{flex-basis:54px;min-height:87px}.ag-frota-carro{width:34px;height:52px}}
 </style>
 <link rel="stylesheet" href="components/sunburst3d.css?v=11">
 <script id="ds" type="application/json">
@@ -6542,9 +6542,8 @@ html[data-theme="dark"] body #mainDock .ntab.on{color:#fff !important;background
       </section>
     </div>
   </div>
-  <!-- Disponibilidade da frota: abaixo dos painéis de faturamento por tipo e proprietário. -->
   <section class="card ag-frota-dash" id="agFrotaDash" aria-label="Disponibilidade da frota">
-    <header class="ag-frota-head"><h2>Disponibilidade da frota</h2><strong id="agFrotaResumo">Consultando…</strong><select id="agFrotaOrdem" class="ag-frota-ordem" aria-label="Ordenar veículos" onchange="renderAgFrota()"><option value="status">Disponíveis primeiro</option><option value="placa">Placa</option><option value="modelo">Modelo</option></select></header>
+    <header class="ag-frota-head"><span>Disponibilidade da frota</span><strong id="agFrotaResumo">Consultando…</strong><select id="agFrotaOrdem" class="ag-frota-ordem" aria-label="Ordenar veículos" onchange="renderAgFrota()"><option value="status">Disponíveis primeiro</option><option value="placa">Placa</option><option value="modelo">Modelo</option></select></header>
     <div class="ag-frota-grade" id="agFrotaGrade"></div>
     <div class="ag-frota-legenda" id="agFrotaLegenda"></div>
   </section>
@@ -9868,7 +9867,7 @@ function agbParcelaSiblings(r){
 function ordemParcela(a,b){
   const ia=agbParcelaInfo(a),ib=agbParcelaInfo(b);
   if(ia&&ib&&ia.atual!==ib.atual)return ia.atual-ib.atual;
-  const pa=a.prev_pgto||' ',pb=b.prev_pgto||' ';
+  const pa=a.prev_pgto||'￿',pb=b.prev_pgto||'￿';
   if(pa!==pb)return pa<pb?-1:1;
   return String(a.id??'').localeCompare(String(b.id??''),undefined,{numeric:true});
 }
@@ -10832,7 +10831,7 @@ function placaRotativaHtml(placa,classe=''){
 let placaRotativaModelo=false;
 function alternarPlacasModelo(){
   placaRotativaModelo=!placaRotativaModelo;
-  document.querySelectorAll('.placa-rotativa:not(.rb-veic-placa)').forEach(el=>{
+  document.querySelectorAll('.placa-rotativa').forEach(el=>{
     const placa=el.dataset.placa||'', modelo=el.dataset.modelo||'';
     el.textContent=placaRotativaModelo&&modelo?modelo:placa;
     el.classList.toggle('mostrando-modelo',placaRotativaModelo&&!!modelo);
@@ -10843,7 +10842,7 @@ function nomeDuplo(nome,o){
   const rows=[...(o?.atrRows||[]),...(o?.venRows||[]),...(o?.recRows||[])];
   rows.sort((a,b)=>(b.prev_pgto||b.saida||'').localeCompare(a.prev_pgto||a.saida||''));
   const placa=rows.find(r=>r.placa)?.placa||'';
-  return `<span class="placa placa-rotativa rb-cliente-placa">${esc(primeiroNome(nome))}</span>`;
+  return `<span class="lbl-full">${esc(nome)}</span><span class="lbl-curto">${esc(primeiroNome(nome))}</span>${placaRotativaHtml(placa,'rb-cliente-placa')}`;
 }
 // Uma linha por item. A barra é sempre cheia e vale pelo previsto DAQUELE
 // item: amarela até o fim, verde na fatia que já foi paga. Tudo pago → toda
@@ -11854,7 +11853,7 @@ function agFrotaAlternar(){
   document.querySelectorAll('#agFrotaGrade .ag-frota-veic').forEach(el=>{
     const fase=(Number(el.dataset.fase||0)+1)%3;el.dataset.fase=String(fase);
     const info=el.querySelector('.ag-frota-info');if(!info)return;
-    const valores=[el.dataset.placa,el.dataset.modelo,el.dataset.cliente].map(v=>`<span class="placa">${_veicEsc(String(v||'').trim().split(/\s+/)[0])}</span>`);
+    const valores=[`<span class="placa">${_veicEsc(el.dataset.placa)}</span>`,`<span class="ag-frota-texto">${_veicEsc(el.dataset.modelo)}</span>`,`<span class="ag-frota-texto">${_veicEsc(el.dataset.cliente)}</span>`];
     info.innerHTML=valores[fase];
   });
 }
@@ -12043,7 +12042,7 @@ function renderResumo(){
 
   document.getElementById('resRecDono').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.dono),{rank:true},recDonoExpandido,'toggleRecDonoExpand');
   document.getElementById('resForma').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.forma),{},formaExpandido,'toggleFormaExpand');
-  document.getElementById('resVeic').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.placa),{rank:true,label:p=>`<span class="placa placa-rotativa rb-veic-placa">${esc(primeiroNome(modeloDaPlaca(p)||p))}</span>`},veicExpandido,'toggleVeicExpand');
+  document.getElementById('resVeic').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.placa),{rank:true,label:p=>`<span class="placa">${p}</span>`},veicExpandido,'toggleVeicExpand');
   {
     const clientesAg=agrupaPrevRec(rows,r=>(r.cliente||'').trim()||'—');
     document.getElementById('resClientes').innerHTML=rbDuploComVerMais(clientesAg,{rank:true,label:nomeDuplo},clientesExpandido,'toggleClientesExpand');
@@ -16981,14 +16980,11 @@ html[data-theme="dark"] #page-baixas .search-input,html[data-theme="dark"] #page
 #lf-total .search-total{background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 10px 26px -16px rgba(20,35,70,.3),0 0 0 .5px rgba(20,25,43,.07);margin-bottom:18px!important}
 </style>
 <style id="placa-rotativa-resumo">
-html body #page-resumo .placa-rotativa{position:relative!important;display:inline-flex!important;align-items:flex-end!important;justify-content:center!important;flex:none;min-width:0!important;height:32px!important;box-sizing:border-box!important;padding:11px 8px 3px!important;background:#fff!important;color:#12141c!important;border:1.5px solid #1a1d27!important;border-radius:7px!important;font:700 12px/1 ui-monospace,"SF Mono",Menlo,monospace!important;letter-spacing:.055em!important;overflow:hidden!important;text-align:center!important;box-shadow:none!important;vertical-align:middle;white-space:nowrap}
+html body #page-resumo .placa-rotativa{position:relative!important;display:inline-block!important;flex:none;min-width:0!important;padding:10px 8px 2px!important;background:#fff!important;color:#12141c!important;border:1.5px solid #1a1d27!important;border-radius:6px!important;font:700 13px/1.05 ui-monospace,"SF Mono",Menlo,monospace!important;letter-spacing:.09em!important;overflow:hidden!important;text-align:center!important;box-shadow:none!important;vertical-align:middle}
 html body #page-resumo .placa-rotativa::before{content:"BRASIL";position:absolute;left:0;right:0;top:0;height:7px;background:#1f4fa0;color:#fff;font:700 5px/7px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.22em;text-indent:.22em}
-#page-resumo .rb-cliente-placa{margin-left:7px;min-width:74px!important;transform:translateY(-1px)}
-#page-resumo .rb-veic-placa{margin-right:7px;transform:translateY(-1px);min-width:74px!important;height:32px!important;padding:11px 8px 3px!important;border:1.5px solid #1a1d27!important;border-radius:7px!important;background:#fff!important;color:#12141c!important;font:700 12px/1 ui-monospace,"SF Mono",Menlo,monospace!important;letter-spacing:.055em!important;text-align:center!important;box-sizing:border-box!important}
-#page-resumo .rb-veic-placa::before{height:8px!important;line-height:8px!important;font-size:5px!important;letter-spacing:.18em!important}
-#page-resumo .rb-veic-placa.mostrando-modelo{letter-spacing:.025em!important}
+#page-resumo .rb-cliente-placa{margin-left:7px;transform:translateY(-1px)}
 .placa-rotativa.mostrando-modelo{letter-spacing:.025em!important}
-@media(max-width:600px){#page-resumo .rb-cliente-placa,#page-resumo .rb-veic-placa{min-width:64px!important;height:30px!important;margin-left:4px;font-size:10px!important;padding:10px 5px 3px!important}}
+@media(max-width:600px){#page-resumo .rb-cliente-placa{margin-left:4px;font-size:11px!important;padding-left:5px!important;padding-right:5px!important}}
 </style>
 <style id="receber-lanc-premium-2">
 /* placa íntegra (vence as regras antigas que zeravam o padding) */
