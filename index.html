@@ -11849,25 +11849,22 @@ function agFrotaDataISO(valor){
 }
 function agFrotaDados(){
   const hoje=td(),limite=addD(hoje,7),porPlaca=new Map();
-  // Usa todos os registros carregados, independentemente de parcela/pagamento.
-  // Basta o período da locação tocar hoje ou uma data futura para bloquear disponibilidade.
+  // Só um contrato cujo período inclui HOJE ocupa o veículo.
+  // Contratos exclusivamente futuros não bloqueiam a disponibilidade.
   allD().forEach(r=>{
     const placa=_plKey(r.placa||'');if(!placa)return;
     const saida=agFrotaDataISO(r.saida),retorno=agFrotaDataISO(r.retorno);
-    if(!saida&&!retorno)return;
-    const inicio=saida||retorno,fim=retorno||saida;
-    const alcancaPeriodo=fim>=hoje||inicio>=hoje;
-    if(!alcancaPeriodo)return;
+    // Sem as duas datas não é possível comprovar um período vigente.
+    if(!saida||!retorno)return;
+    if(saida>hoje||retorno<hoje)return;
     if(!porPlaca.has(placa))porPlaca.set(placa,[]);
-    porPlaca.get(placa).push({...r,_agSaida:saida,_agRetorno:retorno,_agInicio:inicio,_agFim:fim});
+    porPlaca.get(placa).push({...r,_agSaida:saida,_agRetorno:retorno});
   });
   return [...VEICULOS].filter(veicAtivo).map(v=>{
     const p=_plKey(v.placa||''),contratos=porPlaca.get(p)||[];
-    const emCurso=contratos.filter(r=>r._agInicio<=hoje&&r._agFim>=hoje);
-    const retornosProximos=emCurso.filter(r=>r._agRetorno&&r._agRetorno>=hoje&&r._agRetorno<=limite).sort((a,b)=>a._agRetorno.localeCompare(b._agRetorno));
-    const atuais=emCurso.sort((a,b)=>a._agFim.localeCompare(b._agFim));
-    const futuros=contratos.filter(r=>r._agInicio>hoje).sort((a,b)=>a._agInicio.localeCompare(b._agInicio));
-    const contrato=retornosProximos[0]||atuais[0]||futuros[0]||contratos[0]||null;
+    const retornosProximos=contratos.filter(r=>r._agRetorno>=hoje&&r._agRetorno<=limite).sort((a,b)=>a._agRetorno.localeCompare(b._agRetorno));
+    const atuais=contratos.slice().sort((a,b)=>a._agRetorno.localeCompare(b._agRetorno));
+    const contrato=retornosProximos[0]||atuais[0]||null;
     const volta=retornosProximos.length>0,ocupado=contratos.length>0;
     return {placa:String(v.placa||'').trim().toUpperCase(),modelo:v.modelo||PLACA_MODELO[p]||'Modelo não informado',cliente:contrato?.cliente||'',retorno:contrato?._agRetorno||'',status:!ocupado?'disponivel':(volta?'volta':'ocupado')};
   });
