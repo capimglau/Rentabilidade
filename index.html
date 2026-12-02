@@ -7963,7 +7963,7 @@ const fR = v => v==null?'—':'R$ '+parseFloat(v).toLocaleString('pt-BR',{minimu
    qualquer contexto sem precisar de um tamanho base fixo), mas com um
    acréscimo fixo em cima — pedido do usuário: "aumente 2px os centavos"
    (antes era só .6em, sem acréscimo). */
-const fRH = v => { if(v==null)return '—'; const n=parseFloat(v); const neg=n<0; const partes=Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).split(','); return (neg?'-':'')+'R$ '+partes[0]+'<span style="font-size:calc(.6em + 2px);font-weight:600;opacity:.55;margin-left:1px">,'+(partes[1]||'00')+'</span>'; };
+const fRH = v => { if(v==null)return '—'; const n=parseFloat(v); const neg=n<0; const partes=Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).split(','); return (neg?'-':'')+'R$ '+partes[0]+'<span style="font-size:calc(.6em + 3px);font-weight:600;color:inherit;opacity:1;margin-left:1px">,'+(partes[1]||'00')+'</span>'; };
 // Lê valor digitado em pt-BR (vírgula decimal, com ou sem ponto de milhar) —
 // os campos de Valor são <input type="text"> (ver moneyKeyFilter/moneyBlur)
 // porque o <input type="number"> nativo só aceita ponto como decimal e
@@ -14348,8 +14348,21 @@ function aplicarDatasOriginaisEd(pref,it){
 }
 function addItem(pref,focar){
   const box=document.getElementById(pref+'-itens');if(!box)return null;
+  const anteriores=itemEls(pref);
   box.insertAdjacentHTML('beforeend',itemHTML(pref,ITENS_CFG[pref].full));
   const it=box.lastElementChild;
+  if(pref==='nf'&&anteriores.length){
+    // No mesmo contrato, os itens adicionais começam com as datas e a forma
+    // do lançamento 1; tipo, valor e comissão continuam independentes.
+    const base=anteriores[0];
+    const forma=itemGet(base,'forma');
+    itemSet(it,'forma',forma);
+    const band=base.querySelector('[data-k="bandeira"]')?.value||'';
+    syncBandeiraSel(it.querySelector('[data-k="bandeira"]'),forma,band);
+    itemSet(it,'dpago',itemGet(base,'dpago'));
+    const prev=itemGet(base,'prev');
+    if(prev){itemSet(it,'prev',prev);it.dataset.prevManual='1';}
+  }
   aplicarDatasOriginaisEd(pref,it);
   calcItems(pref);
   if(focar!==false)it.querySelector('[data-k="valor"]')?.focus();
@@ -15796,7 +15809,7 @@ html body #page-resumo .fat-painel-lista .fat-barra-faixa{grid-area:tubo;height:
 html body #page-resumo .fat-painel-lista .fat-barra-faixa>*{border-radius:inherit}
 html body #page-resumo .fat-painel-lista .fat-barra-linha+.fat-barra-linha{border-top:0}
 /* cabeçalho único (cor da imagem) em todos os painéis */
-html body :is(.fat-painel-cab,.card-hd,.agb-col-hd,.prem-card-head){background:linear-gradient(180deg,var(--pn-a) 0%,var(--pn-b) 100%)!important;border-bottom:2px solid var(--pn-line)!important;color:var(--pn-ink)!important;box-shadow:0 7px 10px -9px var(--pn-sh)!important}
+html body :is(.fat-painel-cab,.card-hd,.agb-col-hd,.prem-card-head){background:linear-gradient(180deg,var(--pn-a) 0%,var(--pn-b) 100%)!important;border-bottom:1px solid var(--pn-line)!important;color:var(--pn-ink)!important;box-shadow:0 7px 10px -9px var(--pn-sh)!important}
 html body :is(.fat-painel-cab h2,.card-hd,.agb-col-hd,.prem-card-head){color:var(--pn-ink)!important;font-weight:700}
 html body .fat-painel-cab h2{font-size:16px!important}
 html body .fat-painel-cab .fat-painel-total{color:var(--pn-sub)!important;font-size:14px!important}
@@ -16148,7 +16161,7 @@ html body #mSearch #searchResults>.swipe,
 html body #mSearch #searchResults>.lc-ct-stub{margin-top:0!important;margin-bottom:22px!important}
 html body :is(#page-baixas,#page-lancamentos) .day-items>:last-child{margin-bottom:0!important}
 html body :is(#page-baixas,#page-lancamentos) .day-items,html body #lancBody .day-items{gap:0!important;row-gap:0!important}
-html body #page-resumo .fat-painel>.fat-painel-cab{background:linear-gradient(180deg,var(--pn-a) 0%,var(--pn-b) 100%)!important;border-bottom:2px solid var(--pn-line)!important;box-shadow:0 7px 10px -9px var(--pn-sh)!important;position:relative;z-index:1}
+html body #page-resumo .fat-painel>.fat-painel-cab{background:linear-gradient(180deg,var(--pn-a) 0%,var(--pn-b) 100%)!important;border-bottom:1px solid var(--pn-line)!important;box-shadow:0 7px 10px -9px var(--pn-sh)!important;position:relative;z-index:1}
 /* Tema escuro: cabeçalho dos painéis no mesmo azul (--agi-hd), filete e sombra dos demais cabeçalhos */
 html[data-theme="dark"] body #page-resumo .fat-painel>.fat-painel-cab{border-bottom:1px solid var(--agi-hl)!important;box-shadow:var(--agi-hx)!important}
 html[data-theme="dark"] body .card > .card-hd:first-child:not(:has(select,input,button)) > .sub{color:var(--ink3)}
@@ -16403,5 +16416,11 @@ html[data-theme="dark"] body #page-resumo .agb-pilula{ background:var(--agi-hd) 
 #page-resumo .fat-painel{
   min-height:0 !important;
 }
+</style>
+
+<style id="ajuste-contraste-centavos-agenda-contrato">
+/* Somatórios da Agenda: +2px em relação aos tamanhos atuais, em todos os temas. */
+html body .day-total { font-size:17px !important; }
+html body .day-total.done { font-size:14px !important; }
 </style>
 </html>
