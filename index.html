@@ -4871,26 +4871,25 @@ html[data-theme="dark"] #page-resumo .fat-barra-pct {
   .bol-ltit.bol-ltit-pendente { animation: none; }
 }
 
-/* Dashboard — disponibilidade da frota: grade em duas fileiras e cabeçalho padrão dos painéis. */
-.ag-frota-dash{padding:0 0 10px;overflow:hidden}
-.ag-frota-head{margin:0 0 9px}
-.ag-frota-head h2{margin:0;flex:1 1 160px;font-size:15px;font-weight:700;line-height:1.25;color:var(--ink)}
-.ag-frota-head strong{font-size:13px;font-weight:700;color:var(--blue);text-align:right;white-space:nowrap}
-.ag-frota-ordem{max-width:145px;min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink2);font-size:11px}
-.ag-frota-grade{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(150px,auto));grid-auto-columns:96px;align-items:stretch;gap:7px 6px;overflow-x:auto;padding:2px 13px 7px;scrollbar-width:thin}
-.ag-frota-veic{width:96px;min-height:150px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 4px 6px;gap:5px;background:var(--card)}
-.ag-frota-carro{position:relative;width:62px;height:94px;flex:0 0 94px;border-radius:14px 14px 10px 10px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:9px 0;box-sizing:border-box;box-shadow:inset 0 0 0 2px rgba(0,0,0,.10),0 1px 2px rgba(0,0,0,.14)}
-.ag-frota-carro:before,.ag-frota-carro:after{content:"";display:block;width:42px;height:17px;border-radius:5px;background:rgba(0,0,0,.28)}
+/* Dashboard — disponibilidade da frota */
+.ag-frota-dash{padding:14px 16px 12px;overflow:hidden}
+.ag-frota-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ag-frota-head>span{font-size:15px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.ag-frota-head strong{font-size:18px;font-weight:800;color:var(--ink);text-align:right}
+.ag-frota-grade{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.ag-frota-veic{flex:0 0 66px;min-height:140px;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 4px 5px;gap:5px}
+.ag-frota-carro{width:56px;height:96px;border-radius:14px 14px 10px 10px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:8px 0;box-sizing:border-box}
+.ag-frota-carro:before,.ag-frota-carro:after{content:"";display:block;width:36px;height:17px;border-radius:5px;background:rgba(0,0,0,.28)}
 .ag-frota-veic.ocupado .ag-frota-carro{background:#0b8045}
 .ag-frota-veic.disponivel .ag-frota-carro{background:#145bd2}
 .ag-frota-veic.volta .ag-frota-carro{background:#c52b22}
-.ag-frota-info{width:100%;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
-.ag-frota-info .placa{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:33px;box-sizing:border-box;padding:10px 2px 3px;min-width:0;background:#fff;color:#151515;border:1.4px solid #20252c;border-radius:4px;font:800 11px/1 'DM Mono','SF Mono',monospace;letter-spacing:.015em;white-space:nowrap;box-shadow:0 1px 1px #0002;overflow:hidden}
-.ag-frota-info .placa:before{content:'BRASIL';position:absolute;top:0;left:0;right:0;height:9px;background:#164b9b;color:#fff;text-align:center;font:700 6px/9px 'IBM Plex Sans',sans-serif;letter-spacing:.12em}
-.ag-frota-legenda{display:flex;gap:6px;flex-wrap:wrap;padding:6px 13px 0}
-.ag-frota-legenda span{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:16px;padding:4px 8px;font-size:10.5px;font-weight:600;color:var(--ink2)}
-.ag-frota-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 8px}
-@media(max-width:600px){.ag-frota-head{flex-wrap:wrap}.ag-frota-head h2{font-size:15px}.ag-frota-head strong{font-size:12px}.ag-frota-ordem{max-width:122px;font-size:10px}.ag-frota-grade{grid-template-rows:repeat(2,minmax(140px,auto));grid-auto-columns:90px;gap:6px 5px}.ag-frota-veic{width:90px;min-height:140px}.ag-frota-carro{width:58px;height:87px;flex-basis:87px}.ag-frota-carro:before,.ag-frota-carro:after{width:39px;height:16px}.ag-frota-info{min-height:32px}.ag-frota-info .placa{height:31px;font-size:10px}}
+.ag-frota-info{width:100%;min-height:18px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.ag-frota-info .placa{display:inline-block;background:#fff;color:#151515;border:1px solid #20252c;border-radius:2px;padding:1px 3px;min-width:0;font:800 10px/1.15 'DM Mono','SF Mono',monospace;letter-spacing:0;white-space:nowrap;box-shadow:0 1px 1px #0002}
+.ag-frota-texto{font-size:10px;font-weight:700;color:var(--ink2);line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-frota-legenda{display:flex;gap:8px;flex-wrap:wrap;padding-top:7px}
+.ag-frota-legenda span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:18px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--ink2)}
+.ag-frota-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+@media(max-width:600px){.ag-frota-head strong{font-size:15px}.ag-frota-veic{flex-basis:61px}.ag-frota-carro{width:51px}}
 </style>
 <link rel="stylesheet" href="components/sunburst3d.css?v=11">
 <script id="ds" type="application/json">
@@ -6540,9 +6539,8 @@ html[data-theme="dark"] body #mainDock .ntab.on{color:#fff !important;background
       </section>
     </div>
   </div>
-  <!-- Disponibilidade da frota: abaixo dos painéis de faturamento por tipo e proprietário. -->
   <section class="card ag-frota-dash" id="agFrotaDash" aria-label="Disponibilidade da frota">
-    <header class="fat-painel-cab ag-frota-head"><h2>Disponibilidade da frota</h2><strong id="agFrotaResumo">Consultando…</strong><select id="agFrotaOrdem" class="ag-frota-ordem" aria-label="Ordenar veículos" onchange="renderAgFrota()"><option value="status">Disponíveis primeiro</option><option value="placa">Placa</option><option value="modelo">Modelo</option></select></header>
+    <header class="ag-frota-head"><span>Frota</span><strong id="agFrotaResumo">Consultando disponibilidade…</strong></header>
     <div class="ag-frota-grade" id="agFrotaGrade"></div>
     <div class="ag-frota-legenda" id="agFrotaLegenda"></div>
   </section>
@@ -9866,7 +9864,7 @@ function agbParcelaSiblings(r){
 function ordemParcela(a,b){
   const ia=agbParcelaInfo(a),ib=agbParcelaInfo(b);
   if(ia&&ib&&ia.atual!==ib.atual)return ia.atual-ib.atual;
-  const pa=a.prev_pgto||' ',pb=b.prev_pgto||' ';
+  const pa=a.prev_pgto||'￿',pb=b.prev_pgto||'￿';
   if(pa!==pb)return pa<pb?-1:1;
   return String(a.id??'').localeCompare(String(b.id??''),undefined,{numeric:true});
 }
@@ -10830,7 +10828,7 @@ function placaRotativaHtml(placa,classe=''){
 let placaRotativaModelo=false;
 function alternarPlacasModelo(){
   placaRotativaModelo=!placaRotativaModelo;
-  document.querySelectorAll('.placa-rotativa:not(.rb-veic-placa)').forEach(el=>{
+  document.querySelectorAll('.placa-rotativa').forEach(el=>{
     const placa=el.dataset.placa||'', modelo=el.dataset.modelo||'';
     el.textContent=placaRotativaModelo&&modelo?modelo:placa;
     el.classList.toggle('mostrando-modelo',placaRotativaModelo&&!!modelo);
@@ -10841,7 +10839,7 @@ function nomeDuplo(nome,o){
   const rows=[...(o?.atrRows||[]),...(o?.venRows||[]),...(o?.recRows||[])];
   rows.sort((a,b)=>(b.prev_pgto||b.saida||'').localeCompare(a.prev_pgto||a.saida||''));
   const placa=rows.find(r=>r.placa)?.placa||'';
-  return `<span class="placa placa-rotativa rb-cliente-placa">${esc(primeiroNome(nome))}</span>`;
+  return `<span class="lbl-full">${esc(nome)}</span><span class="lbl-curto">${esc(primeiroNome(nome))}</span>${placaRotativaHtml(placa,'rb-cliente-placa')}`;
 }
 // Uma linha por item. A barra é sempre cheia e vale pelo previsto DAQUELE
 // item: amarela até o fim, verde na fatia que já foi paga. Tudo pago → toda
@@ -11833,7 +11831,7 @@ function agFrotaDados(){
     const atual=map.get(key);
     if(!atual||String(r.saida)>String(atual.saida)|| (r.saida===atual.saida&&String(r.retorno)>String(atual.retorno)))map.set(key,r);
   });
-  const frota=[...VEICULOS];
+  const frota=[...VEICULOS].sort((a,b)=>String(a.placa||'').localeCompare(String(b.placa||''),'pt-BR',{numeric:true}));
   return frota.map(v=>{const p=String(v.placa||'').trim().toUpperCase();const contrato=map.get(p)||null;const volta=!!(contrato&&contrato.retorno<=limite);return {placa:p,modelo:v.modelo||PLACA_MODELO[p]||'Modelo não informado',cliente:contrato?.cliente||'',retorno:contrato?.retorno||'',status:contrato?(volta?'volta':'ocupado'):'disponivel'};});
 }
 function renderAgFrota(){
@@ -11841,18 +11839,16 @@ function renderAgFrota(){
   const itens=agFrotaDados();
   const ocupados=itens.filter(v=>v.status!=='disponivel').length,disp=itens.length-ocupados,volta=itens.filter(v=>v.status==='volta').length;
   const pct=itens.length?Math.round(ocupados/itens.length*100):0;
-  const resumo=document.getElementById('agFrotaResumo');if(resumo)resumo.textContent=`${pct}% de ocupação · ${itens.length} veículo${itens.length===1?'':'s'}`;
-  const ordem=document.getElementById('agFrotaOrdem')?.value||'status';
-  itens.sort((a,b)=>ordem==='placa'?a.placa.localeCompare(b.placa,'pt-BR',{numeric:true}):ordem==='modelo'?a.modelo.localeCompare(b.modelo,'pt-BR'):((a.status==='disponivel'?0:1)-(b.status==='disponivel'?0:1))||a.placa.localeCompare(b.placa,'pt-BR',{numeric:true}));
+  const resumo=document.getElementById('agFrotaResumo');if(resumo)resumo.textContent=`${pct}% ocupada · ${itens.length} veículo${itens.length===1?'':'s'}`;
   grade.innerHTML=itens.length?itens.map((v,i)=>`<div class="ag-frota-veic ${v.status}" data-ag-frota="${i}" data-placa="${_veicEsc(v.placa)}" data-modelo="${_veicEsc(v.modelo)}" data-cliente="${_veicEsc(v.cliente|| (v.status==='disponivel'?'Disponível':'—'))}" title="${_veicEsc(v.placa)} · ${_veicEsc(v.modelo)}${v.cliente?' · '+_veicEsc(v.cliente):''}"><div class="ag-frota-carro" aria-hidden="true"></div><div class="ag-frota-info"><span class="placa">${_veicEsc(v.placa)}</span></div></div>`).join(''):'<div class="fat-painel-vazio">Nenhum veículo cadastrado na Frota.</div>';
-  const leg=document.getElementById('agFrotaLegenda');if(leg)leg.innerHTML=`<span><i class="ag-frota-dot" style="background:#0b8045"></i>Ocupada (${ocupados})</span><span><i class="ag-frota-dot" style="background:#145bd2"></i>Ociosa (${disp})</span><span><i class="ag-frota-dot" style="background:#c52b22"></i>Retorno em até 7 dias (${volta})</span>`;
+  const leg=document.getElementById('agFrotaLegenda');if(leg)leg.innerHTML=`<span><i class="ag-frota-dot" style="background:#0b8045"></i>${ocupados} loc.</span><span><i class="ag-frota-dot" style="background:#145bd2"></i>${disp} disp.</span><span><i class="ag-frota-dot" style="background:#c52b22"></i>${volta} volta 7d</span>`;
   if(!agFrotaRotTimer)agFrotaRotTimer=setInterval(agFrotaAlternar,3000);
 }
 function agFrotaAlternar(){
   document.querySelectorAll('#agFrotaGrade .ag-frota-veic').forEach(el=>{
     const fase=(Number(el.dataset.fase||0)+1)%3;el.dataset.fase=String(fase);
     const info=el.querySelector('.ag-frota-info');if(!info)return;
-    const valores=[el.dataset.placa,el.dataset.modelo,el.dataset.cliente].map(v=>`<span class="placa">${_veicEsc(String(v||'').trim())}</span>`);
+    const valores=[`<span class="placa">${_veicEsc(el.dataset.placa)}</span>`,`<span class="ag-frota-texto">${_veicEsc(el.dataset.modelo)}</span>`,`<span class="ag-frota-texto">${_veicEsc(el.dataset.cliente)}</span>`];
     info.innerHTML=valores[fase];
   });
 }
@@ -12041,7 +12037,7 @@ function renderResumo(){
 
   document.getElementById('resRecDono').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.dono),{rank:true},recDonoExpandido,'toggleRecDonoExpand');
   document.getElementById('resForma').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.forma),{},formaExpandido,'toggleFormaExpand');
-  document.getElementById('resVeic').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.placa),{rank:true,label:p=>`<span class="placa placa-rotativa rb-veic-placa">${esc(primeiroNome(modeloDaPlaca(p)||p))}</span>`},veicExpandido,'toggleVeicExpand');
+  document.getElementById('resVeic').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.placa),{rank:true,label:p=>`<span class="placa">${p}</span>`},veicExpandido,'toggleVeicExpand');
   {
     const clientesAg=agrupaPrevRec(rows,r=>(r.cliente||'').trim()||'—');
     document.getElementById('resClientes').innerHTML=rbDuploComVerMais(clientesAg,{rank:true,label:nomeDuplo},clientesExpandido,'toggleClientesExpand');
@@ -16979,14 +16975,11 @@ html[data-theme="dark"] #page-baixas .search-input,html[data-theme="dark"] #page
 #lf-total .search-total{background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 10px 26px -16px rgba(20,35,70,.3),0 0 0 .5px rgba(20,25,43,.07);margin-bottom:18px!important}
 </style>
 <style id="placa-rotativa-resumo">
-html body #page-resumo .placa-rotativa{position:relative!important;display:inline-flex!important;align-items:flex-end!important;justify-content:center!important;flex:none;min-width:0!important;height:32px!important;box-sizing:border-box!important;padding:11px 8px 3px!important;background:#fff!important;color:#12141c!important;border:1.5px solid #1a1d27!important;border-radius:7px!important;font:700 12px/1 ui-monospace,"SF Mono",Menlo,monospace!important;letter-spacing:.055em!important;overflow:hidden!important;text-align:center!important;box-shadow:none!important;vertical-align:middle;white-space:nowrap}
+html body #page-resumo .placa-rotativa{position:relative!important;display:inline-block!important;flex:none;min-width:0!important;padding:10px 8px 2px!important;background:#fff!important;color:#12141c!important;border:1.5px solid #1a1d27!important;border-radius:6px!important;font:700 13px/1.05 ui-monospace,"SF Mono",Menlo,monospace!important;letter-spacing:.09em!important;overflow:hidden!important;text-align:center!important;box-shadow:none!important;vertical-align:middle}
 html body #page-resumo .placa-rotativa::before{content:"BRASIL";position:absolute;left:0;right:0;top:0;height:7px;background:#1f4fa0;color:#fff;font:700 5px/7px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.22em;text-indent:.22em}
-#page-resumo .rb-cliente-placa{margin-left:7px;min-width:74px!important;transform:translateY(-1px)}
-#page-resumo .rb-veic-placa{margin-right:7px;transform:translateY(-1px);min-width:74px!important;height:32px!important;padding:11px 8px 3px!important;border:1.5px solid #1a1d27!important;border-radius:7px!important;background:#fff!important;color:#12141c!important;font:700 12px/1 ui-monospace,"SF Mono",Menlo,monospace!important;letter-spacing:.055em!important;text-align:center!important;box-sizing:border-box!important}
-#page-resumo .rb-veic-placa::before{height:8px!important;line-height:8px!important;font-size:5px!important;letter-spacing:.18em!important}
-#page-resumo .rb-veic-placa.mostrando-modelo{letter-spacing:.025em!important}
+#page-resumo .rb-cliente-placa{margin-left:7px;transform:translateY(-1px)}
 .placa-rotativa.mostrando-modelo{letter-spacing:.025em!important}
-@media(max-width:600px){#page-resumo .rb-cliente-placa,#page-resumo .rb-veic-placa{min-width:64px!important;height:30px!important;margin-left:4px;font-size:10px!important;padding:10px 5px 3px!important}}
+@media(max-width:600px){#page-resumo .rb-cliente-placa{margin-left:4px;font-size:11px!important;padding-left:5px!important;padding-right:5px!important}}
 </style>
 <style id="receber-lanc-premium-2">
 /* placa íntegra (vence as regras antigas que zeravam o padding) */
