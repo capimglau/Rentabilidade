@@ -8543,7 +8543,7 @@ const PLACA_DONO = {
 // devolve "UFR-2H17" e o usuário às vezes digita com hífen ou espaço. Sem
 // achatar isso, o mesmo carro vira dois no resumo, o proprietário não é
 // reconhecido e a checagem de duplicidade não acha nada.
-const _plKey = p => String(p||'').toUpperCase().replace(/[\s\-]/g,'');
+const _plKey = p => String(p||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 // Índice de TODAS as placas já vistas pelo app, não só as cadastradas em
 // "Premissas > Frota de Veículos" — a maioria dos carros só existe porque
 // alguém já lançou algo com aquela placa, e nunca passou por lá. Sem incluir
@@ -11833,40 +11833,42 @@ function renderFatRings(){
 let agFrotaRotTimer=null;
 function agFrotaDataISO(valor){
   if(valor===null||valor===undefined||valor==='')return '';
+  if(valor instanceof Date&&!isNaN(valor))return `${valor.getFullYear()}-${String(valor.getMonth()+1).padStart(2,'0')}-${String(valor.getDate()).padStart(2,'0')}`;
   const s=String(valor).trim();let m;
-  if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))){
-    const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);
-    const dt=new Date(y,mo-1,d);
+  // ISO date/datetime, inclusive timestamps returned by Supabase.
+  if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/))){
+    const y=+m[1],mo=+m[2],d=+m[3],dt=new Date(y,mo-1,d);
     return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?`${m[1]}-${m[2]}-${m[3]}`:'';
   }
-  if((m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))){
-    const d=Number(m[1]),mo=Number(m[2]),y=Number(m[3]);
-    const dt=new Date(y,mo-1,d);
+  // Brazilian dates with 2- or 4-digit year; optionally followed by time.
+  if((m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})(?:$|[T\s])/))){
+    const d=+m[1],mo=+m[2],y0=+m[3],y=m[3].length===2?(y0>=70?1900+y0:2000+y0):y0,dt=new Date(y,mo-1,d);
     return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?`${String(y).padStart(4,'0')}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`:'';
   }
   return '';
 }
 function agFrotaDados(){
   const hoje=td(),limite=addD(hoje,7),porPlaca=new Map();
+  // Usa todos os registros carregados, independentemente de parcela/pagamento.
+  // Basta o período da locação tocar hoje ou uma data futura para bloquear disponibilidade.
   allD().forEach(r=>{
     const placa=_plKey(r.placa||'');if(!placa)return;
     const saida=agFrotaDataISO(r.saida),retorno=agFrotaDataISO(r.retorno);
-    // Uma linha conta como contrato/reserva se sua saída ainda não passou ou
-    // se o retorno ainda não ocorreu. Parcelas repetidas não alteram o status.
-    const alcancaPeriodo=!!((saida&&saida>=hoje)||(retorno&&retorno>=hoje));
+    if(!saida&&!retorno)return;
+    const inicio=saida||retorno,fim=retorno||saida;
+    const alcancaPeriodo=fim>=hoje||inicio>=hoje;
     if(!alcancaPeriodo)return;
     if(!porPlaca.has(placa))porPlaca.set(placa,[]);
-    porPlaca.get(placa).push({...r,_agSaida:saida,_agRetorno:retorno});
+    porPlaca.get(placa).push({...r,_agSaida:saida,_agRetorno:retorno,_agInicio:inicio,_agFim:fim});
   });
   return [...VEICULOS].filter(veicAtivo).map(v=>{
     const p=_plKey(v.placa||''),contratos=porPlaca.get(p)||[];
-    const emCurso=contratos.filter(r=>r._agRetorno&&r._agRetorno>=hoje&&(!r._agSaida||r._agSaida<=hoje));
-    const retornosProximos=emCurso.filter(r=>r._agRetorno<=limite).sort((a,b)=>a._agRetorno.localeCompare(b._agRetorno));
-    const atuais=emCurso.sort((a,b)=>a._agRetorno.localeCompare(b._agRetorno));
-    const futuros=contratos.filter(r=>r._agSaida&&r._agSaida>=hoje).sort((a,b)=>a._agSaida.localeCompare(b._agSaida));
+    const emCurso=contratos.filter(r=>r._agInicio<=hoje&&r._agFim>=hoje);
+    const retornosProximos=emCurso.filter(r=>r._agRetorno&&r._agRetorno>=hoje&&r._agRetorno<=limite).sort((a,b)=>a._agRetorno.localeCompare(b._agRetorno));
+    const atuais=emCurso.sort((a,b)=>a._agFim.localeCompare(b._agFim));
+    const futuros=contratos.filter(r=>r._agInicio>hoje).sort((a,b)=>a._agInicio.localeCompare(b._agInicio));
     const contrato=retornosProximos[0]||atuais[0]||futuros[0]||contratos[0]||null;
-    const volta=retornosProximos.length>0;
-    const ocupado=contratos.length>0;
+    const volta=retornosProximos.length>0,ocupado=contratos.length>0;
     return {placa:String(v.placa||'').trim().toUpperCase(),modelo:v.modelo||PLACA_MODELO[p]||'Modelo não informado',cliente:contrato?.cliente||'',retorno:contrato?._agRetorno||'',status:!ocupado?'disponivel':(volta?'volta':'ocupado')};
   });
 }
@@ -17402,6 +17404,32 @@ html body .day-total.done { font-size:14px !important; }
   display:block !important; flex:0 1 auto !important; min-width:0 !important;
   white-space:normal !important; overflow:visible !important;
   text-align:right !important; line-height:1.35 !important;
+}
+</style>
+<style id="agi-cabecalhos-ajuste-global-20261202">
+/* Ajuste global solicitado: fundos 5% mais claros e filete inferior 20% mais fino.
+   Preserva tipografia, dimensoes, sombras externas e diferencas entre temas. */
+html body :is(.fat-painel-cab,.card-hd,.agb-col-hd,.prem-card-head,#agFrotaDash > .ag-frota-head){
+  background-image:linear-gradient(180deg,
+    color-mix(in srgb,var(--pn-a, #f7f7f4) 95%, white 5%) 0%,
+    color-mix(in srgb,var(--pn-b, #e7e7e1) 95%, white 5%) 100%) !important;
+  border-bottom-width:.8px !important;
+}
+html body :is(.fat-painel-cab,.card-hd,.agb-col-hd,.prem-card-head,#agFrotaDash > .ag-frota-head){
+  box-shadow:inset 0 -0.8px 0 color-mix(in srgb,var(--pn-line, #c9b98c) 80%, transparent),
+    0 7px 10px -9px var(--pn-sh, rgba(70,64,32,.26)) !important;
+}
+html:not([data-theme="dark"]) body :is(.agb-col > .agb-col-hd,.fat-painel-cab,.card-hd,.prem-card-head){
+  background-image:linear-gradient(180deg,rgba(245,245,243,.97),rgba(228,228,224,.95)) !important;
+  background-color:color-mix(in srgb,#eeeeea 95%, white 5%) !important;
+  box-shadow:inset 0 -0.8px 0 rgba(184,162,102,.75),0 6px 10px -8px rgba(80,70,40,.3) !important;
+}
+html[data-theme="dark"] body :is(.fat-painel-cab,.card-hd,.agb-col-hd,.prem-card-head,#agFrotaDash > .ag-frota-head){
+  background-image:linear-gradient(180deg,
+    color-mix(in srgb,var(--agi-hd, #304765) 95%, white 5%),
+    color-mix(in srgb,var(--agi-hd, #304765) 95%, white 5%)) !important;
+  border-bottom-width:.8px !important;
+  box-shadow:inset 0 -0.8px 0 var(--agi-hl, rgba(154,181,211,.2)),var(--agi-hx, none) !important;
 }
 </style>
 </html>
