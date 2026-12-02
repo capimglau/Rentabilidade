@@ -6116,14 +6116,28 @@ html[data-theme="dark"] body #mainDock .ntab.on{color:#fff !important;background
           <div class="fp"><label>Proprietário</label><select id="veic-dono"></select></div>
           <button class="btn btn-blue" style="height:38px;justify-content:center" onclick="addVeiculo()">+ Incluir</button>
         </div>
-        <input type="text" id="veic-busca" placeholder="🔎 Buscar por placa, modelo ou proprietário…" oninput="renderVeiculos()" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13px;margin-bottom:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+          <input type="text" id="veic-busca" placeholder="🔎 Buscar por placa, modelo ou proprietário…" oninput="renderVeiculos()" style="flex:1 1 220px;min-width:150px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13px">
+          <select id="veic-ordem" onchange="renderVeiculos()" aria-label="Ordenar frota" style="padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13px">
+            <option value="placa">Ordenar: placa</option>
+            <option value="modelo">Ordenar: modelo</option>
+            <option value="dono">Ordenar: proprietário</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);cursor:pointer">
+            <input type="checkbox" id="veic-sel-all" onchange="toggleTodosVeiculos(this.checked)" style="width:16px;height:16px"> Selecionar todos os exibidos
+          </label>
+          <span id="veic-selecionados" style="font-size:12px;color:var(--ink3)">0 selecionados</span>
+          <button type="button" class="btn btn-red btn-sm" id="veic-excluir-selecionados" onclick="excluirVeiculosSelecionados()" disabled>🗑 Excluir selecionados</button>
+        </div>
         <div class="tw" style="max-height:420px;overflow-y:auto">
           <table class="prem-parcela-table">
-            <thead><tr><th>Placa</th><th>Modelo</th><th>Proprietário</th><th style="width:1%;white-space:nowrap;text-align:right">Ações</th></tr></thead>
+            <thead><tr><th style="width:34px">Sel.</th><th>Placa</th><th>Modelo</th><th>Proprietário</th><th style="width:1%;white-space:nowrap;text-align:right">Ações</th></tr></thead>
             <tbody id="veic-body"></tbody>
           </table>
         </div>
-        <div style="font-size:11.5px;color:var(--ink3);margin-top:10px">Altere a placa, o modelo ou o proprietário e clique em 💾 para salvar. Use 🗑 para excluir o veículo.</div>
+        <div style="font-size:11.5px;color:var(--ink3);margin-top:10px">Marque os veículos que deseja excluir. A exclusão não remove lançamentos já registrados. Também é possível ordenar por placa, modelo ou proprietário.</div>
       </div>
     </div>
 
@@ -13902,24 +13916,54 @@ function renderPremissas(){
 }
 
 // ── FROTA DE VEÍCULOS (gestão na aba Premissas) ──
+const VEICULOS_SELECIONADOS = new Set();
 function _veicEsc(s){return String(s==null?'':s).replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toggleVeicSel(id,checked){
+  if(checked) VEICULOS_SELECIONADOS.add(String(id));
+  else VEICULOS_SELECIONADOS.delete(String(id));
+  atualizarControlesSelecaoVeiculos();
+}
+function toggleTodosVeiculos(checked){
+  const q=(document.getElementById('veic-busca')?.value||'').trim().toUpperCase();
+  let list=[...VEICULOS];
+  if(q) list=list.filter(v=>(v.placa||'').toUpperCase().includes(q)||(v.modelo||'').toUpperCase().includes(q)||(v.dono||'').toUpperCase().includes(q));
+  list.forEach(v=>{if(checked)VEICULOS_SELECIONADOS.add(String(v.id));else VEICULOS_SELECIONADOS.delete(String(v.id));});
+  renderVeiculos();
+}
+function atualizarControlesSelecaoVeiculos(){
+  const q=(document.getElementById('veic-busca')?.value||'').trim().toUpperCase();
+  let visiveis=[...VEICULOS];
+  if(q) visiveis=visiveis.filter(v=>(v.placa||'').toUpperCase().includes(q)||(v.modelo||'').toUpperCase().includes(q)||(v.dono||'').toUpperCase().includes(q));
+  const nVis=visiveis.filter(v=>VEICULOS_SELECIONADOS.has(String(v.id))).length;
+  const total=VEICULOS_SELECIONADOS.size;
+  const info=document.getElementById('veic-selecionados');
+  if(info) info.textContent=`${total} selecionado${total===1?'':'s'}`;
+  const btn=document.getElementById('veic-excluir-selecionados');
+  if(btn) btn.disabled=total===0;
+  const all=document.getElementById('veic-sel-all');
+  if(all){all.checked=visiveis.length>0&&nVis===visiveis.length;all.indeterminate=nVis>0&&nVis<visiveis.length;}
+  document.querySelectorAll('#veic-body .veic-sel-item').forEach(ch=>{ch.checked=VEICULOS_SELECIONADOS.has(String(ch.dataset.id));});
+}
 function renderVeiculos(){
   const body=document.getElementById('veic-body'); if(!body) return;
   const donos=donosFrota();
   // Seletor de proprietário do formulário de inclusão
   const sel=document.getElementById('veic-dono');
   if(sel){const cv=sel.value;sel.innerHTML='<option value="">Selecione</option>'+donos.map(d=>`<option>${_veicEsc(d)}</option>`).join('');sel.value=cv;}
-  // Lista (com busca)
+  // Lista filtrável e ordenável; a seleção permanece ao mudar busca/ordem.
   const q=(document.getElementById('veic-busca')?.value||'').trim().toUpperCase();
-  let list=[...VEICULOS].sort((a,b)=>(a.placa||'').localeCompare(b.placa||''));
+  const ordem=document.getElementById('veic-ordem')?.value||'placa';
+  const campo=ordem==='modelo'?'modelo':ordem==='dono'?'dono':'placa';
+  let list=[...VEICULOS].sort((a,b)=>String(a[campo]||'').localeCompare(String(b[campo]||''),'pt-BR',{numeric:true,sensitivity:'base'})||String(a.placa||'').localeCompare(String(b.placa||''),'pt-BR'));
   if(q) list=list.filter(v=>(v.placa||'').toUpperCase().includes(q)||(v.modelo||'').toUpperCase().includes(q)||(v.dono||'').toUpperCase().includes(q));
   const cnt=document.getElementById('veic-count');
   if(cnt) cnt.textContent=`${list.length}${q?' de '+VEICULOS.length:''} veículo${VEICULOS.length===1?'':'s'}`;
-  if(!list.length){ body.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--ink3);padding:18px">Nenhum veículo encontrado.</td></tr>'; return; }
+  if(!list.length){ body.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--ink3);padding:18px">Nenhum veículo encontrado.</td></tr>'; atualizarControlesSelecaoVeiculos(); return; }
   body.innerHTML=list.map(v=>{
     const id=_veicEsc(v.id);
     const opts='<option value="">— sem dono —</option>'+donos.map(d=>`<option ${d===v.dono?'selected':''}>${_veicEsc(d)}</option>`).join('');
     return `<tr>
+      <td style="text-align:center"><input type="checkbox" class="veic-sel-item" data-id="${id}" ${VEICULOS_SELECIONADOS.has(String(v.id))?'checked':''} onchange="toggleVeicSel('${id}',this.checked)" aria-label="Selecionar veículo ${_veicEsc(v.placa)}" style="width:16px;height:16px"></td>
       <td><input class="veic-edit-placa" data-id="${id}" value="${_veicEsc(v.placa)}" style="width:120px;text-transform:uppercase;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600"></td>
       <td><input class="veic-edit-modelo" data-id="${id}" value="${_veicEsc(v.modelo)}" placeholder="Modelo" autocomplete="off" style="width:150px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:13px"></td>
       <td><select class="veic-edit-dono" data-id="${id}" style="padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:13px">${opts}</select></td>
@@ -13929,6 +13973,20 @@ function renderVeiculos(){
       </td>
     </tr>`;
   }).join('');
+  atualizarControlesSelecaoVeiculos();
+}
+async function excluirVeiculosSelecionados(){
+  const ids=[...VEICULOS_SELECIONADOS].filter(id=>VEICULOS.some(v=>String(v.id)===id));
+  if(!ids.length){alert('Selecione ao menos um veículo.');return;}
+  const placas=ids.map(id=>VEICULOS.find(v=>String(v.id)===id)?.placa).filter(Boolean);
+  const resumo=placas.length<=8?placas.join(', '):`${placas.slice(0,8).join(', ')} e mais ${placas.length-8}`;
+  if(!confirm(`Excluir ${ids.length} veículo(s) selecionado(s)?\n\n${resumo}\n\nOs lançamentos já registrados não serão alterados.`)) return;
+  for(const id of ids){
+    await veicDel(id);
+    VEICULOS_SELECIONADOS.delete(id);
+  }
+  renderVeiculos();
+  popSel();
 }
 async function addVeiculo(){
   const pEl=document.getElementById('veic-placa'), dEl=document.getElementById('veic-dono');
