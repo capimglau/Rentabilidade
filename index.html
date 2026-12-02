@@ -6891,11 +6891,11 @@ html[data-theme="dark"] body #mainDock .ntab.on{color:#fff !important;background
         </div>
         <div class="tw" style="max-height:420px;overflow-y:auto">
           <table class="prem-parcela-table">
-            <thead><tr><th style="width:34px">Sel.</th><th>Placa</th><th>Modelo</th><th>Proprietário</th><th style="width:1%;white-space:nowrap;text-align:right">Ações</th></tr></thead>
+            <thead><tr><th style="width:34px">Sel.</th><th>Placa</th><th>Modelo</th><th>Proprietário</th><th>Status</th><th style="width:1%;white-space:nowrap;text-align:right">Ações</th></tr></thead>
             <tbody id="veic-body"></tbody>
           </table>
         </div>
-        <div style="font-size:11.5px;color:var(--ink3);margin-top:10px">Marque os veículos que deseja excluir. A exclusão não remove lançamentos já registrados. Também é possível ordenar por placa, modelo ou proprietário.</div>
+        <div style="font-size:11.5px;color:var(--ink3);margin-top:10px">Use Inativar para veículos vendidos ou retirados da frota: contratos, receitas e relatórios históricos permanecem preservados. Veículos inativos não aparecem na disponibilidade. Excluir continua sendo uma ação definitiva e excepcional.</div>
       </div>
     </div>
 
@@ -8300,8 +8300,8 @@ function saldoOverride(dono,mes){const r=SALDOS.find(s=>s.dono===dono&&s.mes===m
 let VEICULOS = [];
 let veicBackend = 'ls';            // 'sb' (Supabase) ou 'ls' (localStorage)
 const VEIC_LS_KEY = 'agi-veiculos';
-const VEIC_COLS = ['placa','dono','modelo'];
-function _veicClean(r){const o={};VEIC_COLS.forEach(k=>o[k]=(r[k]===undefined||r[k]==='')?null:r[k]);return o;}
+const VEIC_COLS = ['placa','dono','modelo','ativo'];
+function _veicClean(r){const o={};VEIC_COLS.forEach(k=>o[k]=k==='ativo'?(r[k]!==false):(r[k]===undefined||r[k]==='')?null:r[k]);return o;}
 function veicLSsave(){try{localStorage.setItem(VEIC_LS_KEY,JSON.stringify(VEICULOS));}catch(e){}}
 async function veicLoad(){
   if(SB){
@@ -11846,7 +11846,7 @@ function agFrotaDados(){
     const atual=map.get(placa);
     if(!atual||saida>String(atual.saida||'')||(saida===String(atual.saida||'')&&retorno>String(atual.retorno||'')))map.set(placa,r);
   });
-  return [...VEICULOS].map(v=>{
+  return [...VEICULOS].filter(veicAtivo).map(v=>{
     const p=_plKey(v.placa||''),contrato=map.get(p)||null;
     const retorno=String(contrato?.retorno||'').slice(0,10);
     const emCurso=!!(contrato&&retorno&&retorno>=hoje&&(!contrato.saida||String(contrato.saida)<=hoje));
@@ -11874,13 +11874,13 @@ function renderAgFrota(){
   if(!grade.dataset.interacaoFrota){
     grade.dataset.interacaoFrota='1';
     grade.addEventListener('click',ev=>{const el=ev.target.closest('.ag-frota-veic');if(el&&grade.contains(el))agFrotaAlternar(null,true);});
-    grade.addEventListener('mouseover',ev=>{const el=ev.target.closest('.ag-frota-veic');if(el)el.dataset.pausado='1';});
-    grade.addEventListener('mouseout',ev=>{const el=ev.target.closest('.ag-frota-veic');if(el&&!el.contains(ev.relatedTarget))el.dataset.pausado='0';});
+    grade.addEventListener('mouseenter',()=>{grade.dataset.pausado='1';});
+    grade.addEventListener('mouseleave',()=>{grade.dataset.pausado='0';});
   }
-  if(!agFrotaRotTimer)agFrotaRotTimer=setInterval(()=>agFrotaAlternar(),7000);
+  if(!agFrotaRotTimer)agFrotaRotTimer=setInterval(()=>{const g=document.getElementById('agFrotaGrade');if(g?.dataset.pausado!=='1')agFrotaAlternar();},7000);
 }
 function agFrotaAlternar(alvo=null,forcarTodos=false){
-  const itens=alvo?[alvo]:[...document.querySelectorAll('#agFrotaGrade .ag-frota-veic')].filter(el=>forcarTodos||el.dataset.pausado!=='1');
+  const itens=alvo?[alvo]:[...document.querySelectorAll('#agFrotaGrade .ag-frota-veic')];
   itens.forEach(el=>{
     const fase=(Number(el.dataset.fase||0)+1)%3;el.dataset.fase=String(fase);
     const info=el.querySelector('.ag-frota-info');if(!info)return;
@@ -14765,6 +14765,7 @@ function renderPremissas(){
 
 // ── FROTA DE VEÍCULOS (gestão na aba Premissas) ──
 const VEICULOS_SELECIONADOS = new Set();
+const veicAtivo = v => v.ativo !== false;
 function _veicEsc(s){return String(s==null?'':s).replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function toggleVeicSel(id,checked){
   if(checked) VEICULOS_SELECIONADOS.add(String(id));
@@ -14802,11 +14803,11 @@ function renderVeiculos(){
   const q=(document.getElementById('veic-busca')?.value||'').trim().toUpperCase();
   const ordem=document.getElementById('veic-ordem')?.value||'placa';
   const campo=ordem==='modelo'?'modelo':ordem==='dono'?'dono':'placa';
-  let list=[...VEICULOS].sort((a,b)=>String(a[campo]||'').localeCompare(String(b[campo]||''),'pt-BR',{numeric:true,sensitivity:'base'})||String(a.placa||'').localeCompare(String(b.placa||''),'pt-BR'));
+  let list=[...VEICULOS].sort((a,b)=>Number(veicAtivo(b))-Number(veicAtivo(a))||String(a[campo]||'').localeCompare(String(b[campo]||''),'pt-BR',{numeric:true,sensitivity:'base'})||String(a.placa||'').localeCompare(String(b.placa||''),'pt-BR'));
   if(q) list=list.filter(v=>(v.placa||'').toUpperCase().includes(q)||(v.modelo||'').toUpperCase().includes(q)||(v.dono||'').toUpperCase().includes(q));
   const cnt=document.getElementById('veic-count');
-  if(cnt) cnt.textContent=`${list.length}${q?' de '+VEICULOS.length:''} veículo${VEICULOS.length===1?'':'s'}`;
-  if(!list.length){ body.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--ink3);padding:18px">Nenhum veículo encontrado.</td></tr>'; atualizarControlesSelecaoVeiculos(); return; }
+  if(cnt) cnt.textContent=`${list.length}${q?' de '+VEICULOS.length:''} veículo${VEICULOS.length===1?'':'s'} · ${VEICULOS.filter(veicAtivo).length} ativos`;
+  if(!list.length){ body.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--ink3);padding:18px">Nenhum veículo encontrado.</td></tr>'; atualizarControlesSelecaoVeiculos(); return; }
   body.innerHTML=list.map(v=>{
     const id=_veicEsc(v.id);
     const opts='<option value="">— sem dono —</option>'+donos.map(d=>`<option ${d===v.dono?'selected':''}>${_veicEsc(d)}</option>`).join('');
@@ -14815,13 +14816,22 @@ function renderVeiculos(){
       <td><input class="veic-edit-placa" data-id="${id}" value="${_veicEsc(v.placa)}" style="width:120px;text-transform:uppercase;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600"></td>
       <td><input class="veic-edit-modelo" data-id="${id}" value="${_veicEsc(v.modelo)}" placeholder="Modelo" autocomplete="off" style="width:150px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:13px"></td>
       <td><select class="veic-edit-dono" data-id="${id}" style="padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:13px">${opts}</select></td>
+      <td><span style="font-size:12px;font-weight:700;color:${veicAtivo(v)?'var(--green,#16834a)':'var(--ink3)'}">${veicAtivo(v)?'Ativo':'Inativo'}</span></td>
       <td style="white-space:nowrap;text-align:right">
+        <button class="btn" style="padding:5px 9px" onclick="alternarAtivoVeiculo('${id}')" title="${veicAtivo(v)?'Inativar':'Reativar'} veículo">${veicAtivo(v)?'Inativar':'Reativar'}</button>
         <button class="btn" style="padding:5px 9px" onclick="saveVeiculo('${id}')" title="Salvar alterações">💾</button>
         <button class="btn btn-red" style="padding:5px 9px" onclick="delVeiculo('${id}')" title="Excluir veículo">🗑</button>
       </td>
     </tr>`;
   }).join('');
   atualizarControlesSelecaoVeiculos();
+}
+async function alternarAtivoVeiculo(id){
+  const v=VEICULOS.find(x=>String(x.id)===String(id));if(!v)return;
+  const novoStatus=!veicAtivo(v);
+  const acao=novoStatus?'reativar':'inativar';
+  if(!confirm(`${novoStatus?'Reativar':'Inativar'} o veículo ${v.placa}?\n\n${novoStatus?'Ele voltará a aparecer na disponibilidade da frota.':'Ele sairá da disponibilidade da frota e das opções operacionais. O histórico será preservado.'}`))return;
+  v.ativo=novoStatus;await veicUpdate(v);renderVeiculos();renderAgFrota();popSel();
 }
 async function excluirVeiculosSelecionados(){
   const ids=[...VEICULOS_SELECIONADOS].filter(id=>VEICULOS.some(v=>String(v.id)===id));
