@@ -4872,7 +4872,7 @@ html[data-theme="dark"] #page-resumo .fat-barra-pct {
 }
 
 /* Dashboard — disponibilidade da frota: cartões compactos e placa Mercosul */
-.ag-frota-dash{padding:0 0 10px;overflow:hidden}
+.ag-frota-dash{display:block!important;visibility:visible!important;opacity:1!important;padding:0 0 10px;overflow:hidden}
 .ag-frota-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ag-frota-controles{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 13px 5px}
 .ag-frota-head>span{min-width:0;white-space:normal}
@@ -11855,7 +11855,9 @@ function agFrotaDados(){
   });
 }
 function renderAgFrota(){
-  const grade=document.getElementById('agFrotaGrade');if(!grade)return;
+  const painel=document.getElementById('agFrotaDash');
+  const grade=document.getElementById('agFrotaGrade');if(!painel||!grade)return;
+  painel.hidden=false; painel.style.removeProperty('display');
   const todos=agFrotaDados();
   const ocupados=todos.filter(v=>v.status!=='disponivel').length,disp=todos.filter(v=>v.status==='disponivel').length,volta=todos.filter(v=>v.status==='volta').length;
   const pct=todos.length?Math.round(ocupados/todos.length*100):0;
@@ -12071,10 +12073,11 @@ function renderResumo(){
 
   document.getElementById('resRecDono').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.dono),{rank:true},recDonoExpandido,'toggleRecDonoExpand');
   document.getElementById('resForma').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.forma),{},formaExpandido,'toggleFormaExpand');
-  document.getElementById('resVeic').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.placa),{rank:true,label:p=>esc(primeiroNome(modeloDaPlaca(p)||p))},veicExpandido,'toggleVeicExpand');
+  document.getElementById('resVeic').innerHTML=rbDuploComVerMais(agrupaPrevRec(rows,r=>r.placa),{rank:true,label:p=>esc(String(modeloDaPlaca(p)||p||'').trim())},veicExpandido,'toggleVeicExpand');
   {
     const clientesAg=agrupaPrevRec(rows,r=>(r.cliente||'').trim()||'—');
-    document.getElementById('resClientes').innerHTML=rbDuploComVerMais(clientesAg,{rank:true,label:nomeDuplo},clientesExpandido,'toggleClientesExpand');
+    // Top 5 clientes: somente texto do nome, sem placa, selo ou imagem.
+    document.getElementById('resClientes').innerHTML=rbDuploComVerMais(clientesAg,{rank:true,label:n=>esc(String(n||'—').trim())},clientesExpandido,'toggleClientesExpand');
   }
   renderBoletosPainel(rows);
   // ── Projeção 90 dias: uma barra por dia COM vencimento ──
