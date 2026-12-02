@@ -4892,6 +4892,9 @@ html[data-theme="dark"] #page-resumo .fat-barra-pct {
 /* Placa no mesmo padrão visual Mercosul da tela de Lançamentos: faixa azul BRASIL e caracteres pretos em fundo branco. */
 .ag-frota-info .placa{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:27px;padding:9px 2px 2px;min-width:0;background:#fff;color:#151515;border:1.4px solid #20252c;border-radius:4px;font:800 10.5px/1 'DM Mono','SF Mono',monospace;letter-spacing:.025em;white-space:nowrap;box-shadow:0 1px 1px #0002;overflow:hidden}
 .ag-frota-info .placa:before{content:'BRASIL';position:absolute;top:0;left:0;right:0;height:9px;background:#164b9b;color:#fff;text-align:center;font:700 6px/9px 'IBM Plex Sans',sans-serif;letter-spacing:.12em}
+ .ag-frota-info .ag-frota-placa-link{appearance:none;-webkit-appearance:none;margin:0;cursor:pointer;font-family:'DM Mono','SF Mono',monospace;}
+.ag-frota-info .ag-frota-placa-link:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ag-frota-info .ag-frota-placa-link:hover{filter:brightness(.96)}
 .ag-frota-texto{font-size:9px;font-weight:600;color:var(--ink2);line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ag-frota-legenda{display:flex;gap:6px;flex-wrap:wrap;padding:6px 13px 0}
 .ag-frota-legenda span{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:16px;padding:4px 8px;font-size:10.5px;font-weight:600;color:var(--ink2)}
@@ -11849,25 +11852,47 @@ function agFrotaDataISO(valor){
 }
 function agFrotaDados(){
   const hoje=td(),limite=addD(hoje,7),porPlaca=new Map();
-  // Só um contrato cujo período inclui HOJE ocupa o veículo.
-  // Contratos exclusivamente futuros não bloqueiam a disponibilidade.
-  allD().forEach(r=>{
+  // Um veículo só fica ocupado quando existe lançamento realmente vinculado
+  // à sua placa e cujo período de locação inclui a data de hoje. Um contrato
+  // que começa no futuro, ou um lançamento sem período completo, não bloqueia.
+  allD().forEach((r,i)=>{
     const placa=_plKey(r.placa||'');if(!placa)return;
     const saida=agFrotaDataISO(r.saida),retorno=agFrotaDataISO(r.retorno);
-    // Sem as duas datas não é possível comprovar um período vigente.
-    if(!saida||!retorno)return;
-    if(saida>hoje||retorno<hoje)return;
+    if(!saida||!retorno||saida>hoje||retorno<hoje)return;
     if(!porPlaca.has(placa))porPlaca.set(placa,[]);
-    porPlaca.get(placa).push({...r,_agSaida:saida,_agRetorno:retorno});
+    porPlaca.get(placa).push({...r,_agSaida:saida,_agRetorno:retorno,_agIdx:i});
   });
   return [...VEICULOS].filter(veicAtivo).map(v=>{
     const p=_plKey(v.placa||''),contratos=porPlaca.get(p)||[];
-    const retornosProximos=contratos.filter(r=>r._agRetorno>=hoje&&r._agRetorno<=limite).sort((a,b)=>a._agRetorno.localeCompare(b._agRetorno));
-    const atuais=contratos.slice().sort((a,b)=>a._agRetorno.localeCompare(b._agRetorno));
+    // Ao abrir o contrato, prioriza o lançamento principal de Locação; se
+    // ele não existir, usa outro item do mesmo período efetivamente vinculado.
+    const ordenar=(a,b)=>{
+      const aLoc=String(a.tipo||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()==='LOCACAO';
+      const bLoc=String(b.tipo||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()==='LOCACAO';
+      return Number(bLoc)-Number(aLoc)||a._agRetorno.localeCompare(b._agRetorno)||a._agSaida.localeCompare(b._agSaida);
+    };
+    const retornosProximos=contratos.filter(r=>r._agRetorno>=hoje&&r._agRetorno<=limite).sort(ordenar);
+    const atuais=contratos.slice().sort(ordenar);
     const contrato=retornosProximos[0]||atuais[0]||null;
-    const volta=retornosProximos.length>0,ocupado=contratos.length>0;
-    return {placa:String(v.placa||'').trim().toUpperCase(),modelo:v.modelo||PLACA_MODELO[p]||'Modelo não informado',cliente:contrato?.cliente||'',retorno:contrato?._agRetorno||'',status:!ocupado?'disponivel':(volta?'volta':'ocupado')};
+    const volta=contratos.some(r=>r._agRetorno<=limite),ocupado=contratos.length>0;
+    return {placa:String(v.placa||'').trim().toUpperCase(),modelo:v.modelo||PLACA_MODELO[p]||'Modelo não informado',cliente:contrato?.cliente||'',retorno:contrato?._agRetorno||'',contratoIdx:contrato?._agIdx??null,status:!ocupado?'disponivel':(volta?'volta':'ocupado')};
   });
+}
+// Revalida o vínculo no instante do clique e abre o lançamento principal do
+// contrato vigente. O mesmo critério é usado para classificar a placa.
+function agFrotaAbrirContrato(placa){
+  const p=_plKey(placa),hoje=td(),candidatos=allD().map((r,i)=>({r,i,saida:agFrotaDataISO(r.saida),retorno:agFrotaDataISO(r.retorno)}))
+    .filter(x=>_plKey(x.r.placa||'')===p&&x.saida&&x.retorno&&x.saida<=hoje&&x.retorno>=hoje);
+  if(!candidatos.length){
+    if(typeof showToast==='function')showToast('Não foi encontrado contrato vigente vinculado a esta placa.');
+    renderAgFrota();return;
+  }
+  candidatos.sort((a,b)=>{
+    const aLoc=String(a.r.tipo||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()==='LOCACAO';
+    const bLoc=String(b.r.tipo||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()==='LOCACAO';
+    return Number(bLoc)-Number(aLoc)||a.retorno.localeCompare(b.retorno)||a.saida.localeCompare(b.saida);
+  });
+  openEdit(candidatos[0].i);
 }
 function renderAgFrota(){
   const painel=document.getElementById('agFrotaDash');
@@ -11883,12 +11908,20 @@ function renderAgFrota(){
   let disponiveis=todos.filter(v=>v.status==='disponivel'),demais=todos.filter(v=>v.status!=='disponivel');
   if(filtro!=='todos'){disponiveis=disponiveis.filter(v=>v.status===filtro);demais=demais.filter(v=>v.status===filtro);}
   disponiveis.sort(cmp);demais.sort((a,b)=>(a.status==='volta'?0:1)-(b.status==='volta'?0:1)||cmp(a,b));
-  const card=v=>`<div class="ag-frota-veic ${v.status}" data-ag-frota="1" data-fase="0" data-placa="${_veicEsc(v.placa)}" data-modelo="${_veicEsc(v.modelo)}" data-cliente="${_veicEsc(v.cliente|| (v.status==='disponivel'?'Disponível':'—'))}" title="${_veicEsc(v.placa)} · ${_veicEsc(v.modelo)}${v.cliente?' · '+_veicEsc(v.cliente):''}"><div class="ag-frota-carro" aria-hidden="true"></div><div class="ag-frota-info"><span class="placa">${_veicEsc(v.placa)}</span></div></div>`;
+  const card=v=>`<div class="ag-frota-veic ${v.status}" data-ag-frota="1" data-fase="0" data-tem-contrato="${v.contratoIdx!==null?'1':'0'}" data-placa="${_veicEsc(v.placa)}" data-modelo="${_veicEsc(v.modelo)}" data-cliente="${_veicEsc(v.cliente|| (v.status==='disponivel'?'Disponível':'—'))}" title="${_veicEsc(v.placa)} · ${_veicEsc(v.modelo)}${v.cliente?' · '+_veicEsc(v.cliente):''}"><div class="ag-frota-carro" aria-hidden="true"></div><div class="ag-frota-info">${v.contratoIdx!==null?`<button type="button" class="placa ag-frota-placa-hit ag-frota-placa-link" data-placa="${_veicEsc(v.placa)}" title="Abrir lançamento do contrato vigente" aria-label="Abrir contrato vigente do veículo ${_veicEsc(v.placa)}">${_veicEsc(v.placa)}</button>`:`<span class="placa ag-frota-placa-hit">${_veicEsc(v.placa)}</span>`}</div></div>`;
   grade.innerHTML=`<div class="ag-frota-row ag-frota-row-disponiveis">${disponiveis.map(card).join('')||'<span class="ag-frota-texto">Nenhum veículo disponível</span>'}</div><div class="ag-frota-row ag-frota-row-ocupados">${demais.map(card).join('')||'<span class="ag-frota-texto">Nenhum outro veículo</span>'}</div>`;
   const leg=document.getElementById('agFrotaLegenda');if(leg)leg.innerHTML=`<span><i class="ag-frota-dot" style="background:#0b8045"></i>Ocupada (${ocupados-volta})</span><span><i class="ag-frota-dot" style="background:#145bd2"></i>Disponível (${disp})</span><span><i class="ag-frota-dot" style="background:#c52b22"></i>Retorno em até 7 dias (${volta})</span>`;
   if(!grade.dataset.interacaoFrota){
     grade.dataset.interacaoFrota='1';
-    grade.addEventListener('click',ev=>{const el=ev.target.closest('.ag-frota-veic');if(el&&grade.contains(el))agFrotaAlternar(null,true);});
+    grade.addEventListener('click',ev=>{
+      const placa=ev.target.closest('.ag-frota-placa-hit');
+      if(placa&&grade.contains(placa)){
+        ev.preventDefault();ev.stopPropagation();
+        if(placa.classList.contains('ag-frota-placa-link'))agFrotaAbrirContrato(placa.dataset.placa||'');
+        return;
+      }
+      const el=ev.target.closest('.ag-frota-veic');if(el&&grade.contains(el))agFrotaAlternar(null,true);
+    });
     // Hover em QUALQUER placa pausa a rotação de TODAS. Só retoma quando
     // o ponteiro sai da área inteira da grade, inclusive ao passar entre cards.
     grade.addEventListener('pointerover',ev=>{if((ev.pointerType==='mouse'||ev.pointerType==='pen')&&ev.target.closest('.ag-frota-veic'))grade.dataset.pausado='1';});
@@ -11901,8 +11934,11 @@ function agFrotaAlternar(alvo=null,forcarTodos=false){
   itens.forEach(el=>{
     const fase=(Number(el.dataset.fase||0)+1)%3;el.dataset.fase=String(fase);
     const info=el.querySelector('.ag-frota-info');if(!info)return;
-    const valores=[el.dataset.placa,el.dataset.modelo,el.dataset.cliente].map(v=>{const texto=String(v||'').trim();const primeiro=texto.split(/\s+/)[0];const exibido=/^dispon[ií]vel$/i.test(texto)?'Disp.':primeiro;return `<span class="placa">${_veicEsc(exibido)}</span>`;});
-    info.innerHTML=valores[fase];
+    const valores=[el.dataset.placa,el.dataset.modelo,el.dataset.cliente].map(v=>{const texto=String(v||'').trim();const primeiro=texto.split(/\s+/)[0];return /^dispon[ií]vel$/i.test(texto)?'Disp.':primeiro;});
+    const exibido=_veicEsc(valores[fase]||'—');
+    info.innerHTML=(fase===0&&el.dataset.temContrato==='1')
+      ?`<button type="button" class="placa ag-frota-placa-hit ag-frota-placa-link" data-placa="${_veicEsc(el.dataset.placa||'')}" title="Abrir lançamento do contrato vigente" aria-label="Abrir contrato vigente do veículo ${_veicEsc(el.dataset.placa||'')}">${exibido}</button>`
+      :`<span class="placa${fase===0?' ag-frota-placa-hit':''}">${exibido}</span>`;
   });
 }
 
