@@ -10968,7 +10968,7 @@ function frRenderData(){
       const principal=document.createElement('span');principal.className='fat-valor-principal';
       principal.style.setProperty('color',corCompetencia,'important');
       if(falta<=0.005){const ok=document.createElement('span');ok.className='fat-valor-ok';ok.textContent='✓';principal.appendChild(ok);}
-      const numeroValor=document.createElement('span');numeroValor.innerHTML=fRH(it.value);principal.appendChild(numeroValor);
+      const numeroValor=document.createElement('span');{const n=parseFloat(it.value);const neg=n<0;const partes=Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).split(',');numeroValor.innerHTML=(neg?'-':'')+'R$ '+partes[0]+'<span style="font-size:calc(.6em + 4px);font-weight:600;color:inherit;opacity:1;margin-left:1px">,'+(partes[1]||'00')+'</span>'; }principal.appendChild(numeroValor);
       valor.appendChild(principal);
       valor.title='Total: '+fR(it.value)+' · Recebido: '+fR(pago)+' · A receber: '+fR(falta);
       linha.append(nome,valor,faixa);
@@ -14015,7 +14015,7 @@ function getTaxaForma(forma){
 // uma avaria, uma multa...). Placa/proprietário/cliente/saída/retorno são do
 // contrato; tipo, forma, valor e previsão são de cada ITEM — e a quantidade
 // de itens é livre.
-const LANC_TIPOS=['Locação','Avarias','Lavagem','Combustíveis','Multas','Pedágio','Franquia','Comissão','Taxa Mario','Taxa Alfredo','Taxa Paulinho','Imposto','Adiantamento','Outros'];
+const LANC_TIPOS=['Locação','Avarias','Lavagem','Combustíveis','Multas','Pedágio','Franquia','Comissão','Taxa Mario','Taxa Alfredo','Taxa Paulinho','Imposto','Adiantamento','Rastreador','Outros'];
 // Só aparece em lançamentos antigos. Não entra na lista de criar, mas precisa
 // existir na edição para continuar selecionável em quem já tem esse tipo.
 const LANC_TIPOS_LEGADO=['Taxa Bruno'];
