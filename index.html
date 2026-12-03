@@ -11852,16 +11852,23 @@ function agFrotaDataISO(valor){
 }
 function agFrotaDados(){
   const hoje=td(),limite=addD(hoje,7),porPlaca=new Map();
-  // Um veículo só fica ocupado quando existe lançamento realmente vinculado
-  // à sua placa e cujo período de locação inclui a data de hoje. Um contrato
-  // que começa no futuro, ou um lançamento sem período completo, não bloqueia.
+  // Um veículo só fica disponível quando NÃO existe lançamento vinculado à sua
+  // placa com período ativo a partir de hoje (retorno >= hoje). Contrato que
+  // já começou, que ainda vai começar ou sem data de saída preenchida também
+  // ocupa o veículo; só contratos com retorno anterior a hoje o liberam.
   allD().forEach((r,i)=>{
     const placa=_plKey(r.placa||'');if(!placa)return;
     const saida=agFrotaDataISO(r.saida),retorno=agFrotaDataISO(r.retorno);
-    if(!saida||!retorno||saida>hoje||retorno<hoje)return;
+    if(!retorno||retorno<hoje)return;
     if(!porPlaca.has(placa))porPlaca.set(placa,[]);
     porPlaca.get(placa).push({...r,_agSaida:saida,_agRetorno:retorno,_agIdx:i});
   });
+  // Diagnóstico: contratos vigentes cuja placa não bate com nenhum veículo
+  // ativo (placa digitada errada/truncada) nunca ocupariam nenhum veículo.
+  const chavesAtivas=new Set([...VEICULOS].filter(veicAtivo).map(v=>_plKey(v.placa||'')));
+  const orfas=[...porPlaca.keys()].filter(k=>!chavesAtivas.has(k));
+  window._agFrotaOrfas=orfas;
+  if(orfas.length)console.warn('[Disponibilidade da frota] Contratos vigentes com placa sem veículo ativo correspondente:',orfas.map(k=>({placa:k,clientes:[...new Set(porPlaca.get(k).map(r=>r.cliente))]})));
   return [...VEICULOS].filter(veicAtivo).map(v=>{
     const p=_plKey(v.placa||''),contratos=porPlaca.get(p)||[];
     // Ao abrir o contrato, prioriza o lançamento principal de Locação; se
@@ -11869,12 +11876,13 @@ function agFrotaDados(){
     const ordenar=(a,b)=>{
       const aLoc=String(a.tipo||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()==='LOCACAO';
       const bLoc=String(b.tipo||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()==='LOCACAO';
-      return Number(bLoc)-Number(aLoc)||a._agRetorno.localeCompare(b._agRetorno)||a._agSaida.localeCompare(b._agSaida);
+      const aFut=Number(!!a._agSaida&&a._agSaida>hoje),bFut=Number(!!b._agSaida&&b._agSaida>hoje);
+      return aFut-bFut||Number(bLoc)-Number(aLoc)||a._agRetorno.localeCompare(b._agRetorno)||a._agSaida.localeCompare(b._agSaida);
     };
     const retornosProximos=contratos.filter(r=>r._agRetorno>=hoje&&r._agRetorno<=limite).sort(ordenar);
     const atuais=contratos.slice().sort(ordenar);
     const contrato=retornosProximos[0]||atuais[0]||null;
-    const volta=contratos.some(r=>r._agRetorno<=limite),ocupado=contratos.length>0;
+    const volta=contratos.some(r=>r._agRetorno<=limite&&(!r._agSaida||r._agSaida<=hoje)),ocupado=contratos.length>0;
     return {placa:String(v.placa||'').trim().toUpperCase(),modelo:v.modelo||PLACA_MODELO[p]||'Modelo não informado',cliente:contrato?.cliente||'',retorno:contrato?._agRetorno||'',contratoIdx:contrato?._agIdx??null,status:!ocupado?'disponivel':(volta?'volta':'ocupado')};
   });
 }
@@ -11882,7 +11890,7 @@ function agFrotaDados(){
 // contrato vigente. O mesmo critério é usado para classificar a placa.
 function agFrotaAbrirContrato(placa){
   const p=_plKey(placa),hoje=td(),candidatos=allD().map((r,i)=>({r,i,saida:agFrotaDataISO(r.saida),retorno:agFrotaDataISO(r.retorno)}))
-    .filter(x=>_plKey(x.r.placa||'')===p&&x.saida&&x.retorno&&x.saida<=hoje&&x.retorno>=hoje);
+    .filter(x=>_plKey(x.r.placa||'')===p&&x.retorno&&x.retorno>=hoje);
   if(!candidatos.length){
     if(typeof showToast==='function')showToast('Não foi encontrado contrato vigente vinculado a esta placa.');
     renderAgFrota();return;
@@ -11890,7 +11898,8 @@ function agFrotaAbrirContrato(placa){
   candidatos.sort((a,b)=>{
     const aLoc=String(a.r.tipo||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()==='LOCACAO';
     const bLoc=String(b.r.tipo||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()==='LOCACAO';
-    return Number(bLoc)-Number(aLoc)||a.retorno.localeCompare(b.retorno)||a.saida.localeCompare(b.saida);
+    const aFut=Number(!!a.saida&&a.saida>hoje),bFut=Number(!!b.saida&&b.saida>hoje);
+    return aFut-bFut||Number(bLoc)-Number(aLoc)||a.retorno.localeCompare(b.retorno)||a.saida.localeCompare(b.saida);
   });
   openEdit(candidatos[0].i);
 }
