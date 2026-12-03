@@ -11834,11 +11834,37 @@ function renderFatRings(){
 // lançamentos/parcelas associados à placa, sem deixar um contrato vigente ser
 // mascarado por outro contrato futuro ou por uma parcela mais recente.
 let agFrotaRotTimer=null;
+// Forma canônica da placa: Mercosul (ABC1D23) e antiga (ABC1323) viram a mesma
+// chave, trocando a 5ª posição (letra A–J) pelo dígito equivalente (0–9).
+function agFrotaPlacaCanon(k){
+  const m=String(k||'').match(/^([A-Z]{3}\d)([A-J])(\d{2})$/);
+  return m?m[1]+'ABCDEFGHIJ'.indexOf(m[2])+m[3]:String(k||'');
+}
+// Resolve a placa de um lançamento para uma placa de veículo ativo. Tenta, nesta
+// ordem: igual; equivalente Mercosul/antiga; placa truncada (prefixo único);
+// divergência de 1 caractere (único). Devolve {chave,aprox} ou null.
+function agFrotaResolverPlaca(k,ativas){
+  if(ativas.has(k))return {chave:k,aprox:false};
+  const lista=[...ativas],c=agFrotaPlacaCanon(k);
+  let r=lista.filter(a=>agFrotaPlacaCanon(a)===c);
+  if(r.length===1)return {chave:r[0],aprox:true};
+  if(k.length>=4){r=lista.filter(a=>a.length>k.length&&a.startsWith(k));if(r.length===1)return {chave:r[0],aprox:true};}
+  if(k.length>=6){
+    r=lista.filter(a=>{if(a.length!==k.length)return false;let d=0;for(let i=0;i<a.length&&d<2;i++)if(a[i]!==k[i])d++;return d===1;});
+    if(r.length===1)return {chave:r[0],aprox:true};
+  }
+  return null;
+}
 function agFrotaDataISO(valor){
   if(valor===null||valor===undefined||valor==='')return '';
   if(valor instanceof Date&&!isNaN(valor))return `${valor.getFullYear()}-${String(valor.getMonth()+1).padStart(2,'0')}-${String(valor.getDate()).padStart(2,'0')}`;
+  if(typeof valor==='number'&&valor>20000&&valor<80000){const dx=new Date(Math.round((valor-25569)*86400000));return `${dx.getUTCFullYear()}-${String(dx.getUTCMonth()+1).padStart(2,'0')}-${String(dx.getUTCDate()).padStart(2,'0')}`;}
   const s=String(valor).trim();let m;
   // ISO date/datetime, inclusive timestamps returned by Supabase.
+  if((m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:$|[T\s])/))){
+    const y=+m[1],mo=+m[2],d=+m[3],dt=new Date(y,mo-1,d);
+    return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?`${m[1]}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`:'';
+  }
   if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/))){
     const y=+m[1],mo=+m[2],d=+m[3],dt=new Date(y,mo-1,d);
     return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?`${m[1]}-${m[2]}-${m[3]}`:'';
@@ -11863,12 +11889,21 @@ function agFrotaDados(){
     if(!porPlaca.has(placa))porPlaca.set(placa,[]);
     porPlaca.get(placa).push({...r,_agSaida:saida,_agRetorno:retorno,_agIdx:i});
   });
-  // Diagnóstico: contratos vigentes cuja placa não bate com nenhum veículo
-  // ativo (placa digitada errada/truncada) nunca ocupariam nenhum veículo.
-  const chavesAtivas=new Set([...VEICULOS].filter(veicAtivo).map(v=>_plKey(v.placa||'')));
-  const orfas=[...porPlaca.keys()].filter(k=>!chavesAtivas.has(k));
-  window._agFrotaOrfas=orfas;
-  if(orfas.length)console.warn('[Disponibilidade da frota] Contratos vigentes com placa sem veículo ativo correspondente:',orfas.map(k=>({placa:k,clientes:[...new Set(porPlaca.get(k).map(r=>r.cliente))]})));
+  // Lançamentos vigentes com placa que não bate exatamente com um veículo ativo
+  // são associados ao veículo mais provável (se único) e listados no aviso.
+  const ativas=new Set([...VEICULOS].filter(veicAtivo).map(v=>_plKey(v.placa||'')));
+  const aviso=[];
+  [...porPlaca.keys()].forEach(k=>{
+    if(ativas.has(k))return;
+    const res=agFrotaResolverPlaca(k,ativas),regs=porPlaca.get(k);porPlaca.delete(k);
+    const clientes=[...new Set(regs.map(r=>r.cliente).filter(Boolean))].join(', ');
+    if(res){
+      if(!porPlaca.has(res.chave))porPlaca.set(res.chave,[]);
+      porPlaca.get(res.chave).push(...regs);
+      aviso.push({placa:k,alvo:res.chave,clientes});
+    }else aviso.push({placa:k,alvo:'',clientes});
+  });
+  window._agFrotaAviso=aviso;
   return [...VEICULOS].filter(veicAtivo).map(v=>{
     const p=_plKey(v.placa||''),contratos=porPlaca.get(p)||[];
     // Ao abrir o contrato, prioriza o lançamento principal de Locação; se
@@ -11889,8 +11924,9 @@ function agFrotaDados(){
 // Revalida o vínculo no instante do clique e abre o lançamento principal do
 // contrato vigente. O mesmo critério é usado para classificar a placa.
 function agFrotaAbrirContrato(placa){
-  const p=_plKey(placa),hoje=td(),candidatos=allD().map((r,i)=>({r,i,saida:agFrotaDataISO(r.saida),retorno:agFrotaDataISO(r.retorno)}))
-    .filter(x=>_plKey(x.r.placa||'')===p&&x.retorno&&x.retorno>=hoje);
+  const p=_plKey(placa),hoje=td(),ativas=new Set([...VEICULOS].filter(veicAtivo).map(v=>_plKey(v.placa||''))),
+    candidatos=allD().map((r,i)=>({r,i,saida:agFrotaDataISO(r.saida),retorno:agFrotaDataISO(r.retorno)}))
+    .filter(x=>{if(!x.retorno||x.retorno<hoje)return false;const k=_plKey(x.r.placa||'');if(!k)return false;if(k===p)return true;if(ativas.has(k))return false;const res=agFrotaResolverPlaca(k,ativas);return !!res&&res.chave===p;});
   if(!candidatos.length){
     if(typeof showToast==='function')showToast('Não foi encontrado contrato vigente vinculado a esta placa.');
     renderAgFrota();return;
@@ -11920,6 +11956,11 @@ function renderAgFrota(){
   const card=v=>`<div class="ag-frota-veic ${v.status}" data-ag-frota="1" data-fase="0" data-tem-contrato="${v.contratoIdx!==null?'1':'0'}" data-placa="${_veicEsc(v.placa)}" data-modelo="${_veicEsc(v.modelo)}" data-cliente="${_veicEsc(v.cliente|| (v.status==='disponivel'?'Disponível':'—'))}" title="${_veicEsc(v.placa)} · ${_veicEsc(v.modelo)}${v.cliente?' · '+_veicEsc(v.cliente):''}"><div class="ag-frota-carro" aria-hidden="true"></div><div class="ag-frota-info">${v.contratoIdx!==null?`<button type="button" class="placa ag-frota-placa-hit ag-frota-placa-link" data-placa="${_veicEsc(v.placa)}" title="Abrir lançamento do contrato vigente" aria-label="Abrir contrato vigente do veículo ${_veicEsc(v.placa)}">${_veicEsc(v.placa)}</button>`:`<span class="placa ag-frota-placa-hit">${_veicEsc(v.placa)}</span>`}</div></div>`;
   grade.innerHTML=`<div class="ag-frota-row ag-frota-row-disponiveis">${disponiveis.map(card).join('')||'<span class="ag-frota-texto">Nenhum veículo disponível</span>'}</div><div class="ag-frota-row ag-frota-row-ocupados">${demais.map(card).join('')||'<span class="ag-frota-texto">Nenhum outro veículo</span>'}</div>`;
   const leg=document.getElementById('agFrotaLegenda');if(leg)leg.innerHTML=`<span><i class="ag-frota-dot" style="background:#0b8045"></i>Ocupada (${ocupados-volta})</span><span><i class="ag-frota-dot" style="background:#145bd2"></i>Disponível (${disp})</span><span><i class="ag-frota-dot" style="background:#c52b22"></i>Retorno em até 7 dias (${volta})</span>`;
+  let av=document.getElementById('agFrotaAviso');
+  if(!av){av=document.createElement('div');av.id='agFrotaAviso';av.style.cssText='font-size:10.5px;line-height:1.35;color:#9a5b00;padding:6px 13px 0';const lg=document.getElementById('agFrotaLegenda');if(lg)lg.insertAdjacentElement('afterend',av);}
+  const _av=window._agFrotaAviso||[];
+  av.hidden=!_av.length;
+  av.innerHTML=_av.length?'⚠ Placa do lançamento diferente do cadastro da frota — corrija no lançamento: '+_av.map(x=>`<b>${_veicEsc(x.placa)}</b>${x.alvo?' → '+_veicEsc(x.alvo):' (sem veículo correspondente)'}${x.clientes?' ('+_veicEsc(x.clientes)+')':''}`).join('; '):'';
   if(!grade.dataset.interacaoFrota){
     grade.dataset.interacaoFrota='1';
     grade.addEventListener('click',ev=>{
