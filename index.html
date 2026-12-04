@@ -6555,7 +6555,7 @@ html[data-theme="dark"] body #mainDock .ntab.on{color:#fff !important;background
   </div>
   <!-- Disponibilidade da frota: abaixo dos painéis de faturamento por tipo e proprietário. -->
   <section class="card ag-frota-dash" id="agFrotaDash" aria-label="Disponibilidade da frota">
-    <div class="card-hd ag-frota-head"><span>Disponibilidade da frota</span><strong id="agFrotaResumo">Consultando…</strong></div>
+    <div class="card-hd ag-frota-head"><span>Disponibilidade da frota</span></div>
     <div class="ag-frota-controles"><select id="agFrotaStatus" class="ag-frota-ordem" aria-label="Filtrar por status" onchange="renderAgFrota()"><option value="todos">Todos os status</option><option value="disponivel">Disponíveis</option><option value="volta">Retorno em até 7 dias</option><option value="ocupado">Ocupados</option></select><select id="agFrotaOrdem" class="ag-frota-ordem" aria-label="Ordenar veículos" onchange="renderAgFrota()"><option value="status">Prioridade de status</option><option value="placa">Placa</option><option value="modelo">Modelo</option></select></div>
     <div class="ag-frota-grade" id="agFrotaGrade"></div>
     <div class="ag-frota-legenda" id="agFrotaLegenda"></div>
@@ -11958,7 +11958,7 @@ function agFrotaAbrirContrato(placa){
 }
 function agFrotaRetTxt(iso){
   const d=Math.round((Date.parse(iso+'T00:00:00')-Date.parse(td()+'T00:00:00'))/864e5);
-  return d<=0?'hoje':d===1?'amanhã':iso.slice(8,10)+'/'+iso.slice(5,7);
+  return d<=0?'hoje':d===1?'amanhã':d<=7?'em '+d+' dias':iso.slice(8,10)+'/'+iso.slice(5,7);
 }
 // Toque no retorno do veículo: mesma escolha da tela Novo lançamento (renovar por 30 dias ou editar os dados).
 function agFrotaRenovar(placa){
@@ -12006,7 +12006,7 @@ function renderAgFrota(){
   let disponiveis=todos.filter(v=>v.status==='disponivel'),demais=todos.filter(v=>v.status!=='disponivel');
   if(filtro!=='todos'){disponiveis=disponiveis.filter(v=>v.status===filtro);demais=demais.filter(v=>v.status===filtro);}
   disponiveis.sort(cmp);demais.sort((a,b)=>(a.status==='volta'?0:1)-(b.status==='volta'?0:1)||cmp(a,b));
-  const card=v=>`<div class="ag-frota-veic ${v.status}${v.venceHoje?' vence-hoje':''}" data-ag-frota="1" data-fase="0" data-tem-contrato="${v.contratoIdx!==null?'1':'0'}" data-placa="${_veicEsc(v.placa)}" data-modelo="${_veicEsc(v.modelo)}" data-cliente="${_veicEsc(v.cliente|| (v.status==='disponivel'?'Disponível':'—'))}" title="${_veicEsc(v.placa)} · ${_veicEsc(v.modelo)}${v.cliente?' · '+_veicEsc(v.cliente):''}"><div class="ag-frota-carro" aria-hidden="true"></div><div class="ag-frota-info">${v.contratoIdx!==null?`<button type="button" class="placa ag-frota-placa-hit ag-frota-placa-link" data-placa="${_veicEsc(v.placa)}" title="Abrir lançamento do contrato vigente" aria-label="Abrir contrato vigente do veículo ${_veicEsc(v.placa)}">${_veicEsc(v.placa)}</button>`:`<span class="placa ag-frota-placa-hit">${_veicEsc(v.placa)}</span>`}</div>${v.retorno&&v.status!=='disponivel'?`<button type="button" class="ag-frota-ret${v.venceHoje?' hoje':''}" data-placa="${_veicEsc(v.placa)}" title="Renovar ou editar a renovação" aria-label="Renovar contrato do veículo ${_veicEsc(v.placa)}">↻ ${agFrotaRetTxt(v.retorno)}</button>`:''}</div>`;
+  const card=v=>`<div class="ag-frota-veic ${v.status}${v.venceHoje?' vence-hoje':''}" data-ag-frota="1" data-fase="0" data-tem-contrato="${v.contratoIdx!==null?'1':'0'}" data-placa="${_veicEsc(v.placa)}" data-modelo="${_veicEsc(v.modelo)}" data-cliente="${_veicEsc(v.cliente|| (v.status==='disponivel'?'Disponível':'—'))}" title="${_veicEsc(v.placa)} · ${_veicEsc(v.modelo)}${v.cliente?' · '+_veicEsc(v.cliente):''}"><div class="ag-frota-carro" aria-hidden="true"></div><div class="ag-frota-info">${v.contratoIdx!==null?`<button type="button" class="placa ag-frota-placa-hit ag-frota-placa-link" data-placa="${_veicEsc(v.placa)}" title="Abrir lançamento do contrato vigente" aria-label="Abrir contrato vigente do veículo ${_veicEsc(v.placa)}">${_veicEsc(v.placa)}</button>`:`<span class="placa ag-frota-placa-hit">${_veicEsc(v.placa)}</span>`}</div>${v.retorno&&v.status!=='disponivel'?`<button type="button" class="ag-frota-ret${v.venceHoje?' hoje':''}" data-placa="${_veicEsc(v.placa)}" title="Renovar ou editar a renovação" aria-label="Renovar contrato do veículo ${_veicEsc(v.placa)}">${agFrotaRetTxt(v.retorno)}</button>`:''}</div>`;
   const cmpRet=(x,y)=>ordem==='status'?((x.retorno||'9999').localeCompare(y.retorno||'9999')||cmp(x,y)):cmp(x,y);
   const faixa=(cls,tit,cor,lista,fn)=>`<div class="ag-frota-grupo"><div class="ag-frota-gh"><i class="ag-frota-dot" style="background:${cor}"></i>${tit}<b>${lista.length}</b></div><div class="ag-frota-scroll"><div class="ag-frota-row ${cls}">${lista.slice().sort(fn).map(card).join('')||'<span class="ag-frota-texto">Nenhum veículo</span>'}</div></div></div>`;
   const _tv=todos.filter(v=>v.status==='volta'),_to=todos.filter(v=>v.status==='ocupado'),_td=todos.filter(v=>v.status==='disponivel');
@@ -17581,8 +17581,7 @@ html[data-theme="dark"] body :is(.fat-painel-cab,.card-hd,.agb-col-hd,.prem-card
 #agFrotaDash .ag-frota-gh b{font-size:11px;font-weight:800;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1px 7px}
 #agFrotaDash .ag-frota-scroll{overflow-x:auto;overflow-y:hidden;padding:2px 13px 4px;scrollbar-width:thin}
 #agFrotaDash .ag-frota-veic{min-height:0}
-#agFrotaDash .ag-frota-ret{appearance:none;-webkit-appearance:none;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:6px;padding:3px 2px;font:700 9.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
-#agFrotaDash .ag-frota-veic.volta .ag-frota-ret{color:#c52b22;border-color:rgba(197,43,34,.4)}
+#agFrotaDash .ag-frota-ret{appearance:none;-webkit-appearance:none;width:100%;border:0;background:transparent;box-shadow:none;color:var(--ink2);padding:0;margin:0;font:700 9.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
 #agFrotaDash .ag-frota-ret:active{filter:brightness(.92)}
 </style>
 </html>
