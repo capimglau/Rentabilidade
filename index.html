@@ -6556,9 +6556,10 @@ html[data-theme="dark"] body #mainDock .ntab.on{color:#fff !important;background
   <!-- Disponibilidade da frota: abaixo dos painéis de faturamento por tipo e proprietário. -->
   <section class="card ag-frota-dash" id="agFrotaDash" aria-label="Disponibilidade da frota">
     <div class="card-hd ag-frota-head"><span>Disponibilidade da frota</span><strong id="agFrotaResumo">Consultando…</strong></div>
-    <div class="ag-frota-controles"><select id="agFrotaStatus" class="ag-frota-ordem" aria-label="Filtrar por status" onchange="renderAgFrota()"><option value="todos">Todos os status</option><option value="disponivel">Disponíveis</option><option value="volta">Retorno em até 7 dias</option><option value="ocupado">Ocupados</option></select><select id="agFrotaOrdem" class="ag-frota-ordem" aria-label="Ordenar veículos" onchange="renderAgFrota()"><option value="status">Prioridade de status</option><option value="placa">Placa</option><option value="modelo">Modelo</option></select></div>
+    <div class="ag-frota-faixa" id="agFrotaFaixa"></div>
+    <div class="ag-frota-controles" hidden><select id="agFrotaStatus" class="ag-frota-ordem" aria-label="Filtrar por status" onchange="renderAgFrota()"><option value="todos">Todos os status</option><option value="disponivel">Disponíveis</option><option value="volta">Retorno em até 7 dias</option><option value="ocupado">Ocupados</option></select></div>
     <div class="ag-frota-grade" id="agFrotaGrade"></div>
-    <div class="ag-frota-legenda" id="agFrotaLegenda"></div>
+    <div class="ag-frota-legenda" id="agFrotaLegenda" hidden></div>
   </section>
   <div class="card" id="cardBoletos">
     <!-- Sem cabeçalho (pedido do usuário): saíram o título "Boletos do mês"
@@ -11943,58 +11944,88 @@ function agFrotaAbrirContrato(placa){
   });
   openEdit(candidatos[0].i);
 }
+// Painel organizado: resumo clicável (filtro) + 3 grupos (Disponíveis, Voltam em até 7 dias, Em locação),
+// cada um em grade que quebra linha (sem rolagem lateral). Texto fixo em cada card (sem rotação).
+window._agFrotaAbertos=window._agFrotaAbertos||{disponivel:true,volta:true,ocupado:false};
+function agFrotaDM(iso){return iso?iso.slice(8,10)+'/'+iso.slice(5,7):'';}
+function agFrotaRel(retorno){
+  if(!retorno)return '';
+  const d=Math.round((Date.parse(retorno+'T00:00:00')-Date.parse(td()+'T00:00:00'))/864e5);
+  return d<=0?'Hoje':d===1?'Amanhã':'em '+d+' dias';
+}
 function renderAgFrota(){
   const painel=document.getElementById('agFrotaDash');
   const grade=document.getElementById('agFrotaGrade');if(!painel||!grade)return;
   painel.hidden=false; painel.style.removeProperty('display');
   const todos=agFrotaDados();
-  const ocupados=todos.filter(v=>v.status!=='disponivel').length,disp=todos.filter(v=>v.status==='disponivel').length,volta=todos.filter(v=>v.status==='volta').length;
-  const pct=todos.length?Math.round(ocupados/todos.length*100):0;
-  const resumo=document.getElementById('agFrotaResumo');if(resumo)resumo.textContent=`${pct}% de ocupação · ${disp} disponíveis`;
+  const nDisp=todos.filter(v=>v.status==='disponivel').length,nVolta=todos.filter(v=>v.status==='volta').length,nOcup=todos.filter(v=>v.status==='ocupado').length;
+  const total=todos.length,ocupados=nVolta+nOcup;
+  const pct=total?Math.round(ocupados/total*100):0;
+  const resumo=document.getElementById('agFrotaResumo');if(resumo)resumo.textContent=`${pct}% de ocupação · ${nDisp} disponíveis`;
   const filtro=document.getElementById('agFrotaStatus')?.value||'todos';
   const ordem=document.getElementById('agFrotaOrdem')?.value||'status';
-  const cmp=(a,b)=>ordem==='placa'?a.placa.localeCompare(b.placa,'pt-BR',{numeric:true}):ordem==='modelo'?a.modelo.localeCompare(b.modelo,'pt-BR'):a.placa.localeCompare(b.placa,'pt-BR',{numeric:true});
-  let disponiveis=todos.filter(v=>v.status==='disponivel'),demais=todos.filter(v=>v.status!=='disponivel');
-  if(filtro!=='todos'){disponiveis=disponiveis.filter(v=>v.status===filtro);demais=demais.filter(v=>v.status===filtro);}
-  disponiveis.sort(cmp);demais.sort((a,b)=>(a.status==='volta'?0:1)-(b.status==='volta'?0:1)||cmp(a,b));
-  const card=v=>`<div class="ag-frota-veic ${v.status}${v.venceHoje?' vence-hoje':''}" data-ag-frota="1" data-fase="0" data-tem-contrato="${v.contratoIdx!==null?'1':'0'}" data-placa="${_veicEsc(v.placa)}" data-modelo="${_veicEsc(v.modelo)}" data-cliente="${_veicEsc(v.cliente|| (v.status==='disponivel'?'Disponível':'—'))}" title="${_veicEsc(v.placa)} · ${_veicEsc(v.modelo)}${v.cliente?' · '+_veicEsc(v.cliente):''}"><div class="ag-frota-carro" aria-hidden="true"></div><div class="ag-frota-info">${v.contratoIdx!==null?`<button type="button" class="placa ag-frota-placa-hit ag-frota-placa-link" data-placa="${_veicEsc(v.placa)}" title="Abrir lançamento do contrato vigente" aria-label="Abrir contrato vigente do veículo ${_veicEsc(v.placa)}">${_veicEsc(v.placa)}</button>`:`<span class="placa ag-frota-placa-hit">${_veicEsc(v.placa)}</span>`}</div></div>`;
-  grade.innerHTML=`<div class="ag-frota-row ag-frota-row-disponiveis">${disponiveis.map(card).join('')||'<span class="ag-frota-texto">Nenhum veículo disponível</span>'}</div><div class="ag-frota-row ag-frota-row-ocupados">${demais.map(card).join('')||'<span class="ag-frota-texto">Nenhum outro veículo</span>'}</div>`;
-  const leg=document.getElementById('agFrotaLegenda');if(leg)leg.innerHTML=`<span><i class="ag-frota-dot" style="background:#0b8045"></i>Ocupada (${ocupados-volta})</span><span><i class="ag-frota-dot" style="background:#145bd2"></i>Disponível (${disp})</span><span><i class="ag-frota-dot" style="background:#c52b22"></i>Retorno em até 7 dias (${volta})</span>`;
-  let av=document.getElementById('agFrotaAviso');
-  if(!av){av=document.createElement('div');av.id='agFrotaAviso';av.style.cssText='font-size:10.5px;line-height:1.35;color:#9a5b00;padding:6px 13px 0';const lg=document.getElementById('agFrotaLegenda');if(lg)lg.insertAdjacentElement('afterend',av);}
+  const cmpPlaca=(a,b)=>a.placa.localeCompare(b.placa,'pt-BR',{numeric:true});
+  const cmp=(a,b)=>ordem==='placa'?cmpPlaca(a,b):ordem==='modelo'?(a.modelo.localeCompare(b.modelo,'pt-BR')||cmpPlaca(a,b)):(a.status==='disponivel'?cmpPlaca(a,b):((a.retorno||'9999').localeCompare(b.retorno||'9999')||cmpPlaca(a,b)));
+  const seg=n=>total?(n/total*100).toFixed(2):0;
+  const faixa=document.getElementById('agFrotaFaixa');
+  if(faixa){
+    const chip=(k,rot,n,cor)=>`<button type="button" class="ag-frota-chip${filtro===k?' ativo':''}" data-frota-filtro="${k}" aria-pressed="${filtro===k}">${cor?`<i class="ag-frota-dot" style="background:${cor}"></i>`:''}${rot}<b>${n}</b></button>`;
+    faixa.innerHTML=`<div class="ag-frota-barra" aria-hidden="true"><i style="width:${seg(nOcup)}%;background:#0b8045"></i><i style="width:${seg(nVolta)}%;background:#c52b22"></i><i style="width:${seg(nDisp)}%;background:#145bd2"></i></div>`
+      +`<div class="ag-frota-chips">${chip('todos','Todos',total,'')}${chip('disponivel','Disponíveis',nDisp,'#145bd2')}${chip('volta','Voltam em 7 dias',nVolta,'#c52b22')}${chip('ocupado','Em locação',nOcup,'#0b8045')}`
+      +`<select id="agFrotaOrdem" class="ag-frota-ordem" aria-label="Ordenar veículos" onchange="renderAgFrota()"><option value="status"${ordem==='status'?' selected':''}>Ordem: retorno</option><option value="placa"${ordem==='placa'?' selected':''}>Ordem: placa</option><option value="modelo"${ordem==='modelo'?' selected':''}>Ordem: modelo</option></select></div>`;
+    if(!faixa.dataset.interacao){
+      faixa.dataset.interacao='1';
+      faixa.addEventListener('click',ev=>{
+        const b=ev.target.closest('[data-frota-filtro]');if(!b)return;
+        const sel=document.getElementById('agFrotaStatus');if(sel)sel.value=b.dataset.frotaFiltro;
+        renderAgFrota();
+      });
+    }
+  }
+  const sub=v=>{
+    if(v.status==='disponivel')return _veicEsc(v.modelo);
+    const cli=_veicEsc(String(v.cliente||'').trim().split(/\s+/)[0]||'—');
+    if(v.status==='volta')return `<b>${agFrotaRel(v.retorno)}</b> · ${cli}`;
+    return `até ${agFrotaDM(v.retorno)} · ${cli}`;
+  };
+  const card=v=>`<div class="ag-frota-veic ${v.status}${v.venceHoje?' vence-hoje':''}" data-placa="${_veicEsc(v.placa)}" title="${_veicEsc(v.placa)} · ${_veicEsc(v.modelo)}${v.cliente?' · '+_veicEsc(v.cliente):''}${v.retorno?' · retorno '+agFrotaDM(v.retorno):''}"><div class="ag-frota-carro" aria-hidden="true"></div><div class="ag-frota-info">${v.contratoIdx!==null?`<button type="button" class="placa ag-frota-placa-hit ag-frota-placa-link" data-placa="${_veicEsc(v.placa)}" title="Abrir lançamento do contrato vigente" aria-label="Abrir contrato vigente do veículo ${_veicEsc(v.placa)}">${_veicEsc(v.placa)}</button>`:`<span class="placa ag-frota-placa-hit">${_veicEsc(v.placa)}</span>`}<span class="ag-frota-sub">${sub(v)}</span></div></div>`;
+  const grupos=[
+    {k:'disponivel',t:'Disponíveis agora',cor:'#145bd2'},
+    {k:'volta',t:'Voltam em até 7 dias',cor:'#c52b22'},
+    {k:'ocupado',t:'Em locação',cor:'#0b8045'}
+  ];
+  let html='';
+  grupos.forEach(g=>{
+    if(filtro!=='todos'&&filtro!==g.k)return;
+    const lista=todos.filter(v=>v.status===g.k).sort(cmp);
+    const aberto=filtro!=='todos'||window._agFrotaAbertos[g.k];
+    html+=`<div class="ag-frota-grupo ${g.k}"><button type="button" class="ag-frota-grupo-cab" data-frota-grupo="${g.k}" aria-expanded="${aberto}"><i class="ag-frota-dot" style="background:${g.cor}"></i><span>${g.t}</span><b>${lista.length}</b><em aria-hidden="true">${aberto?'▾':'▸'}</em></button>`
+      +(aberto?`<div class="ag-frota-grupo-grade">${lista.map(card).join('')||'<span class="ag-frota-vazio">Nenhum veículo neste grupo</span>'}</div>`:'')+`</div>`;
+  });
   const _av=window._agFrotaAviso||[];
-  av.hidden=!_av.length;
-  av.innerHTML=_av.length?'⚠ Placa do lançamento diferente do cadastro da frota — corrija no lançamento: '+_av.map(x=>`<b>${_veicEsc(x.placa)}</b>${x.alvo?' → '+_veicEsc(x.alvo):' (sem veículo correspondente)'}${x.clientes?' ('+_veicEsc(x.clientes)+')':''}`).join('; '):'';
+  if(_av.length){
+    const abertoAv=!!window._agFrotaAvisoAberto;
+    html+=`<div class="ag-frota-aviso"><button type="button" class="ag-frota-aviso-cab" data-frota-aviso="1" aria-expanded="${abertoAv}">⚠ ${_av.length} ${_av.length===1?'placa':'placas'} de lançamento diferente(s) do cadastro<em aria-hidden="true">${abertoAv?'▾':'▸'}</em></button>`
+      +(abertoAv?`<ul>${_av.map(x=>`<li><b>${_veicEsc(x.placa)}</b>${x.alvo?' → '+_veicEsc(x.alvo):' · sem veículo correspondente'}${x.clientes?'<span> · '+_veicEsc(x.clientes)+'</span>':''}</li>`).join('')}</ul><p>Corrija a placa no lançamento para o veículo ser contado corretamente.</p>`:'')+`</div>`;
+  }
+  grade.innerHTML=html;
+  const leg=document.getElementById('agFrotaLegenda');if(leg){leg.innerHTML='';leg.hidden=true;}
+  const velho=document.getElementById('agFrotaAviso');if(velho)velho.remove();
   if(!grade.dataset.interacaoFrota){
     grade.dataset.interacaoFrota='1';
     grade.addEventListener('click',ev=>{
-      const placa=ev.target.closest('.ag-frota-placa-hit');
-      if(placa&&grade.contains(placa)){
-        ev.preventDefault();ev.stopPropagation();
-        if(placa.classList.contains('ag-frota-placa-link'))agFrotaAbrirContrato(placa.dataset.placa||'');
-        return;
-      }
-      const el=ev.target.closest('.ag-frota-veic');if(el&&grade.contains(el))agFrotaAlternar(null,true);
+      const placa=ev.target.closest('.ag-frota-placa-link');
+      if(placa&&grade.contains(placa)){ev.preventDefault();ev.stopPropagation();agFrotaAbrirContrato(placa.dataset.placa||'');return;}
+      const g=ev.target.closest('[data-frota-grupo]');
+      if(g&&grade.contains(g)){const k=g.dataset.frotaGrupo;window._agFrotaAbertos[k]=!window._agFrotaAbertos[k];renderAgFrota();return;}
+      const av=ev.target.closest('[data-frota-aviso]');
+      if(av&&grade.contains(av)){window._agFrotaAvisoAberto=!window._agFrotaAvisoAberto;renderAgFrota();}
     });
-    // Hover em QUALQUER placa pausa a rotação de TODAS. Só retoma quando
-    // o ponteiro sai da área inteira da grade, inclusive ao passar entre cards.
-    grade.addEventListener('pointerover',ev=>{if((ev.pointerType==='mouse'||ev.pointerType==='pen')&&ev.target.closest('.ag-frota-veic'))grade.dataset.pausado='1';});
-    grade.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse'||ev.pointerType==='pen')grade.dataset.pausado='0';});
   }
-  if(!agFrotaRotTimer)agFrotaRotTimer=setInterval(()=>{const g=document.getElementById('agFrotaGrade');if(g?.dataset.pausado!=='1')agFrotaAlternar();},7000);
+  if(agFrotaRotTimer){clearInterval(agFrotaRotTimer);agFrotaRotTimer=null;}
 }
-function agFrotaAlternar(alvo=null,forcarTodos=false){
-  const itens=alvo?[alvo]:[...document.querySelectorAll('#agFrotaGrade .ag-frota-veic')];
-  itens.forEach(el=>{
-    const fase=(Number(el.dataset.fase||0)+1)%3;el.dataset.fase=String(fase);
-    const info=el.querySelector('.ag-frota-info');if(!info)return;
-    const valores=[el.dataset.placa,el.dataset.modelo,el.dataset.cliente].map(v=>{const texto=String(v||'').trim();const primeiro=texto.split(/\s+/)[0];return /^dispon[ií]vel$/i.test(texto)?'Disp.':primeiro;});
-    const exibido=_veicEsc(valores[fase]||'—');
-    info.innerHTML=(fase===0&&el.dataset.temContrato==='1')
-      ?`<button type="button" class="placa ag-frota-placa-hit ag-frota-placa-link" data-placa="${_veicEsc(el.dataset.placa||'')}" title="Abrir lançamento do contrato vigente" aria-label="Abrir contrato vigente do veículo ${_veicEsc(el.dataset.placa||'')}">${exibido}</button>`
-      :`<span class="placa${fase===0?' ag-frota-placa-hit':''}">${exibido}</span>`;
-  });
-}
+// Mantida só por compatibilidade: o texto dos cards agora é fixo (sem rotação).
+function agFrotaAlternar(){}
 
 function renderResumo(){
   renderFatRings();
@@ -17517,6 +17548,44 @@ html[data-theme="dark"] body :is(.fat-painel-cab,.card-hd,.agb-col-hd,.prem-card
     color-mix(in srgb,var(--agi-hd, #304765) 95%, white 5%)) !important;
   border-bottom-width:.8px !important;
   box-shadow:inset 0 -0.8px 0 var(--agi-hl, rgba(154,181,211,.2)),var(--agi-hx, none) !important;
+}
+</style>
+<style id="agi-frota-organizada">
+/* [agi-frota-organizada] (3/12) Disponibilidade da frota reorganizada: barra de ocupação + filtros em chips, 3 grupos
+   (Disponíveis / Voltam em 7 dias / Em locação) em grade que quebra linha, texto fixo em cada card e aviso de placas recolhido.
+   REVERSÃO: apague este bloco, restaure o HTML/JS anteriores do painel. */
+#agFrotaDash .ag-frota-faixa{padding:2px 13px 4px}
+#agFrotaDash .ag-frota-barra{display:flex;height:8px;border-radius:6px;overflow:hidden;background:var(--line);margin:4px 0 10px}
+#agFrotaDash .ag-frota-barra i{display:block;height:100%}
+#agFrotaDash .ag-frota-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#agFrotaDash .ag-frota-chip{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:16px;padding:5px 9px;font:600 11px/1 inherit;font-family:inherit;cursor:pointer}
+#agFrotaDash .ag-frota-chip b{font-weight:800;color:var(--ink)}
+#agFrotaDash .ag-frota-chip.ativo{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--ink)}
+#agFrotaDash .ag-frota-chips .ag-frota-ordem{margin-left:auto;max-width:128px;font-size:10.5px}
+#agFrotaDash .ag-frota-grade{display:block!important;overflow:visible!important;padding:4px 13px 8px!important}
+#agFrotaDash .ag-frota-grupo{margin-top:8px}
+#agFrotaDash .ag-frota-grupo-cab,#agFrotaDash .ag-frota-aviso-cab{appearance:none;-webkit-appearance:none;display:flex;align-items:center;gap:7px;width:100%;border:0;background:transparent;padding:6px 0;font-family:inherit;font-size:12px;font-weight:700;color:var(--ink);text-align:left;cursor:pointer}
+#agFrotaDash .ag-frota-grupo-cab b{font-size:11px;font-weight:800;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1px 7px}
+#agFrotaDash .ag-frota-grupo-cab em,#agFrotaDash .ag-frota-aviso-cab em{margin-left:auto;font-style:normal;color:var(--ink2);font-size:11px}
+#agFrotaDash .ag-frota-grupo-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px;padding:2px 0 4px}
+#agFrotaDash .ag-frota-veic{flex:none;width:auto;min-height:0;display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+#agFrotaDash .ag-frota-carro{width:26px;height:38px;padding:4px 0;border-radius:7px 7px 5px 5px}
+#agFrotaDash .ag-frota-carro:before,#agFrotaDash .ag-frota-carro:after{width:19px;height:8px;border-radius:2px}
+#agFrotaDash .ag-frota-info{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;min-height:0;overflow:visible;text-align:left;min-width:0}
+#agFrotaDash .ag-frota-info .placa{height:25px;padding:8px 2px 1px;font-size:10px}
+#agFrotaDash .ag-frota-sub{font-size:10px;font-weight:600;line-height:1.2;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#agFrotaDash .ag-frota-sub b{color:var(--ink);font-weight:800}
+#agFrotaDash .ag-frota-veic.volta .ag-frota-sub b{color:#c52b22}
+#agFrotaDash .ag-frota-vazio{font-size:11px;color:var(--ink2);padding:4px 0}
+#agFrotaDash .ag-frota-aviso{margin-top:10px;border:1px solid color-mix(in srgb,#9a5b00 35%,var(--line));border-radius:10px;background:color-mix(in srgb,#e8a33d 10%,var(--card));padding:0 10px}
+#agFrotaDash .ag-frota-aviso-cab{color:#9a5b00;font-size:11px}
+#agFrotaDash .ag-frota-aviso ul{list-style:none;margin:0;padding:0 0 4px;font-size:11px;line-height:1.4;color:var(--ink)}
+#agFrotaDash .ag-frota-aviso li{padding:3px 0;border-top:1px dashed var(--line)}
+#agFrotaDash .ag-frota-aviso li span{color:var(--ink2)}
+#agFrotaDash .ag-frota-aviso p{margin:0;padding:0 0 8px;font-size:10.5px;color:var(--ink2)}
+@media(max-width:600px){
+  #agFrotaDash .ag-frota-grupo-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #agFrotaDash .ag-frota-chips .ag-frota-ordem{margin-left:0;max-width:none;flex:1 1 100%}
 }
 </style>
 </html>
