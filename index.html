@@ -6556,7 +6556,7 @@ html[data-theme="dark"] body #mainDock .ntab.on{color:#fff !important;background
   <!-- Disponibilidade da frota: abaixo dos painéis de faturamento por tipo e proprietário. -->
   <section class="card ag-frota-dash" id="agFrotaDash" aria-label="Disponibilidade da frota">
     <div class="card-hd ag-frota-head"><span>Disponibilidade da frota</span></div>
-    <div class="ag-frota-controles"><select id="agFrotaStatus" class="ag-frota-ordem" aria-label="Filtrar por status" onchange="renderAgFrota()"><option value="todos">Todos os status</option><option value="disponivel">Disponíveis</option><option value="volta">Retorno em até 7 dias</option><option value="ocupado">Ocupados</option></select><select id="agFrotaOrdem" class="ag-frota-ordem" aria-label="Ordenar veículos" onchange="renderAgFrota()"><option value="status">Prioridade de status</option><option value="placa">Placa</option><option value="modelo">Modelo</option></select></div>
+    <div class="ag-frota-controles"><button type="button" class="ag-frota-lupa" id="agFrotaLupa" aria-label="Pesquisar por placa, cliente ou modelo" title="Pesquisar placa, cliente ou modelo" onclick="agFrotaBuscaToggle()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><select id="agFrotaStatus" class="ag-frota-ordem" aria-label="Filtrar por status" onchange="renderAgFrota()"><option value="todos">Todos os status</option><option value="disponivel">Disponíveis</option><option value="volta">Retorno em até 7 dias</option><option value="ocupado">Ocupados</option></select><select id="agFrotaOrdem" class="ag-frota-ordem" aria-label="Ordenar veículos" onchange="renderAgFrota()"><option value="status">Prioridade de status</option><option value="placa">Placa</option><option value="modelo">Modelo</option></select><input type="search" id="agFrotaBusca" class="ag-frota-busca" placeholder="Placa, cliente ou modelo" aria-label="Pesquisar placa, cliente ou modelo" autocomplete="off" hidden oninput="renderAgFrota()"></div>
     <div class="ag-frota-grade" id="agFrotaGrade"></div>
     <div class="ag-frota-legenda" id="agFrotaLegenda"></div>
   </section>
@@ -11956,6 +11956,12 @@ function agFrotaAbrirContrato(placa){
   });
   openEdit(candidatos[0].i);
 }
+function agFrotaBuscaToggle(){
+  const inp=document.getElementById('agFrotaBusca'),btn=document.getElementById('agFrotaLupa');if(!inp)return;
+  const abrir=inp.hidden;inp.hidden=!abrir;
+  if(btn)btn.classList.toggle('ativo',abrir);
+  if(abrir)inp.focus();else{inp.value='';renderAgFrota();}
+}
 function agFrotaRetTxt(iso){
   const d=Math.round((Date.parse(iso+'T00:00:00')-Date.parse(td()+'T00:00:00'))/864e5);
   return d<=0?'hoje':d===1?'amanhã':d<=7?'em '+d+' dias':iso.slice(8,10)+'/'+iso.slice(5,7);
@@ -12002,21 +12008,20 @@ function renderAgFrota(){
   const resumo=document.getElementById('agFrotaResumo');if(resumo)resumo.textContent=`${pct}% de ocupação · ${disp} disponíveis`;
   const filtro=document.getElementById('agFrotaStatus')?.value||'todos';
   const ordem=document.getElementById('agFrotaOrdem')?.value||'status';
+  const _q=semAcento(String(document.getElementById('agFrotaBusca')?.value||'')).toLowerCase().trim();
+  const okQ=v=>!_q||semAcento(`${v.placa} ${v.cliente||''} ${v.modelo||''}`).toLowerCase().includes(_q);
   const cmp=(a,b)=>ordem==='placa'?a.placa.localeCompare(b.placa,'pt-BR',{numeric:true}):ordem==='modelo'?a.modelo.localeCompare(b.modelo,'pt-BR'):a.placa.localeCompare(b.placa,'pt-BR',{numeric:true});
   let disponiveis=todos.filter(v=>v.status==='disponivel'),demais=todos.filter(v=>v.status!=='disponivel');
   if(filtro!=='todos'){disponiveis=disponiveis.filter(v=>v.status===filtro);demais=demais.filter(v=>v.status===filtro);}
   disponiveis.sort(cmp);demais.sort((a,b)=>(a.status==='volta'?0:1)-(b.status==='volta'?0:1)||cmp(a,b));
   const card=v=>`<div class="ag-frota-veic ${v.status}${v.venceHoje?' vence-hoje':''}" data-ag-frota="1" data-fase="0" data-tem-contrato="${v.contratoIdx!==null?'1':'0'}" data-placa="${_veicEsc(v.placa)}" data-modelo="${_veicEsc(v.modelo)}" data-cliente="${_veicEsc(v.cliente|| (v.status==='disponivel'?'Disponível':'—'))}" title="${_veicEsc(v.placa)} · ${_veicEsc(v.modelo)}${v.cliente?' · '+_veicEsc(v.cliente):''}"><div class="ag-frota-carro" aria-hidden="true"></div><div class="ag-frota-info">${v.contratoIdx!==null?`<button type="button" class="placa ag-frota-placa-hit ag-frota-placa-link" data-placa="${_veicEsc(v.placa)}" title="Abrir lançamento do contrato vigente" aria-label="Abrir contrato vigente do veículo ${_veicEsc(v.placa)}">${_veicEsc(v.placa)}</button>`:`<span class="placa ag-frota-placa-hit">${_veicEsc(v.placa)}</span>`}</div>${v.retorno&&v.status!=='disponivel'?`<button type="button" class="ag-frota-ret${v.venceHoje?' hoje':''}" data-placa="${_veicEsc(v.placa)}" title="Renovar ou editar a renovação" aria-label="Renovar contrato do veículo ${_veicEsc(v.placa)}">${agFrotaRetTxt(v.retorno)}</button>`:''}</div>`;
   const cmpRet=(x,y)=>ordem==='status'?((x.retorno||'9999').localeCompare(y.retorno||'9999')||cmp(x,y)):cmp(x,y);
-  const faixa=(cls,tit,cor,lista,fn)=>`<div class="ag-frota-grupo"><div class="ag-frota-gh"><i class="ag-frota-dot" style="background:${cor}"></i>${tit}<b>${lista.length}</b></div><div class="ag-frota-scroll"><div class="ag-frota-row ${cls}">${lista.slice().sort(fn).map(card).join('')||'<span class="ag-frota-texto">Nenhum veículo</span>'}</div></div></div>`;
-  const _tv=todos.filter(v=>v.status==='volta'),_to=todos.filter(v=>v.status==='ocupado'),_td=todos.filter(v=>v.status==='disponivel');
+  const faixa=(cls,tit,cor,lista,fn)=>!lista.length&&_q?'':`<div class="ag-frota-grupo"><div class="ag-frota-gh"><i class="ag-frota-dot" style="background:${cor}"></i>${tit}<b>${lista.length}</b></div><div class="ag-frota-scroll"><div class="ag-frota-row ${cls}">${lista.slice().sort(fn).map(card).join('')||'<span class="ag-frota-texto">Nenhum veículo</span>'}</div></div></div>`;
+  const _tv=todos.filter(v=>v.status==='volta'&&okQ(v)),_to=todos.filter(v=>v.status==='ocupado'&&okQ(v)),_td=todos.filter(v=>v.status==='disponivel'&&okQ(v));
   grade.innerHTML=(filtro==='todos'||filtro==='disponivel'?faixa('ag-frota-row-disponiveis','Disponíveis','#0b8045',_td,cmp):'')+(filtro==='todos'||filtro==='volta'?faixa('ag-frota-row-volta','Voltam em até 7 dias','#c52b22',_tv,cmpRet):'')+(filtro==='todos'||filtro==='ocupado'?faixa('ag-frota-row-ocupados','Em locação','#145bd2',_to,cmpRet):'');
+  if(_q&&!grade.innerHTML)grade.innerHTML='<div class="ag-frota-gh">Nenhum veículo encontrado</div>';
   const leg=document.getElementById('agFrotaLegenda');if(leg)leg.innerHTML=`<span><i class="ag-frota-dot" style="background:#145bd2"></i>Em locação (${ocupados-volta})</span><span><i class="ag-frota-dot" style="background:#0b8045"></i>Disponível (${disp})</span><span><i class="ag-frota-dot" style="background:#c52b22"></i>Retorno em até 7 dias (${volta})</span>`;
-  let av=document.getElementById('agFrotaAviso');
-  if(!av){av=document.createElement('div');av.id='agFrotaAviso';av.style.cssText='font-size:10.5px;line-height:1.35;color:#9a5b00;padding:6px 13px 0';const lg=document.getElementById('agFrotaLegenda');if(lg)lg.insertAdjacentElement('afterend',av);}
-  const _av=window._agFrotaAviso||[];
-  av.hidden=!_av.length;
-  av.innerHTML=_av.length?'⚠ Placa do lançamento diferente do cadastro da frota — corrija no lançamento: '+_av.map(x=>`<b>${_veicEsc(x.placa)}</b>${x.alvo?' → '+_veicEsc(x.alvo):' (sem veículo correspondente)'}${x.clientes?' ('+_veicEsc(x.clientes)+')':''}`).join('; '):'';
+  const _avOld=document.getElementById('agFrotaAviso');if(_avOld)_avOld.remove();
   if(!grade.dataset.interacaoFrota){
     grade.dataset.interacaoFrota='1';
     grade.addEventListener('click',ev=>{
@@ -17582,6 +17587,10 @@ html[data-theme="dark"] body :is(.fat-painel-cab,.card-hd,.agb-col-hd,.prem-card
 #agFrotaDash .ag-frota-scroll{overflow-x:auto;overflow-y:hidden;padding:2px 13px 4px;scrollbar-width:thin}
 #agFrotaDash .ag-frota-veic{min-height:0}
 #agFrotaDash .ag-frota-ret{appearance:none;-webkit-appearance:none;width:100%;border:0;background:transparent;box-shadow:none;color:var(--ink2);padding:0;margin:0;font:700 9.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+#agFrotaDash .ag-frota-lupa{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink2);cursor:pointer}
+#agFrotaDash .ag-frota-lupa.ativo{color:var(--blue);border-color:var(--blue)}
+#agFrotaDash .ag-frota-busca{order:3;flex:1 1 100%;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:500 13px inherit;font-family:inherit}
+#agFrotaDash .ag-frota-busca[hidden]{display:none}
 #agFrotaDash .ag-frota-ret:active{filter:brightness(.92)}
 </style>
 </html>
