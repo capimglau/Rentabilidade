@@ -17593,4 +17593,20 @@ html[data-theme="dark"] body :is(.fat-painel-cab,.card-hd,.agb-col-hd,.prem-card
 #agFrotaDash .ag-frota-busca[hidden]{display:none}
 #agFrotaDash .ag-frota-ret:active{filter:brightness(.92)}
 </style>
+<style id="agi-frota-cabecalho-topo">
+/* [agi-frota-cabecalho-topo] (3/12) O cartão da frota herdava padding:18px de "#page-resumo > .card:nth-child(n+4)" e o cabeçalho ficava
+   solto, menor e fora do topo. Agora o cartão não tem padding e o cabeçalho é colado no topo, largura total, 38px, igual aos demais painéis.
+   REVERSÃO: apague este bloco inteiro. */
+html body #page-resumo > #agFrotaDash.card{ padding:0 0 10px !important; overflow:hidden !important; }
+html body #page-resumo #agFrotaDash > .ag-frota-head{
+  box-sizing:border-box !important; width:100% !important;
+  height:38px !important; min-height:38px !important; max-height:38px !important;
+  margin:0 0 10px !important; padding:0 18px !important;
+  display:flex !important; align-items:center !important; flex-wrap:nowrap !important; gap:8px !important;
+  border-radius:var(--rl) var(--rl) 0 0 !important;
+  font-size:12px !important; font-weight:700 !important; line-height:1.2 !important; overflow:hidden !important;
+}
+html body #page-resumo #agFrotaDash > .ag-frota-head > span{ display:block !important; flex:1 1 auto !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; font-size:12px !important; font-weight:700 !important; }
+@media (min-width:761px){ html body #page-resumo #agFrotaDash > .ag-frota-head{ padding:0 22px !important; } }
+</style>
 </html>
