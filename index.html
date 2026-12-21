@@ -13982,22 +13982,17 @@ function lcContratoHtml(g,fecharBusca,opt){
   const linha=({r,i,fora})=>{
     const pago=isPago(r), parcial=isParcial(r), com=r.tipo==='Comissão', pi=agbParcelaInfo(r);
     const obs=pi?obsSemParcela(r.obs):(r.obs||'');
+    const status=pago?'Recebido':parcial?'Parcial':(isVenc(r)?'Vencido':(r.prev_pgto===hoje?'Vence hoje':'A receber'));
+    const statusCls=pago?'recebido':parcial?'parcial':(isVenc(r)?'vencido':(r.prev_pgto===hoje?'hoje':'pendente'));
     return `<div class="swipe lc-ct-sw${fora?' fora':''}" data-dia="${r.prev_pgto||''}">
       ${lcSwipeActsHtml(r,i,pre)}
-      <div class="pcard lc-card lc-ct-item${pago?' done':''}${parcial?' parcial':''}${isVenc(r)&&!pago?' venc':''}"${lcCorTipo(r.tipo)}>
-        <div class="pcard-body">
-          <div class="pcard-tags">
-            ${tipTag(r.tipo)}
-            <!-- Parcela e vencimento são exibidos no cabeçalho da data, não no corpo. -->
-            ${r.data_pagamento?`<span class="tag pcard-pago-tag" title="Pago em ${fD(r.data_pagamento)}">✓ pago ${fDM(r.data_pagamento)}</span>`:''}
-            ${fora?`<span class="tag lc-fora-tag">${opt.foraLabel||'fora do filtro'}</span>`:''}
-          </div>
-          ${obs?`<span class="pcard-obs" title="${esc(obs)}">📝&nbsp;${esc(obs)}</span>`:''}
-        </div>
-        <div class="pcard-right">
-          <span class="pcard-value lc-ct-v">${com?'+ ':''}${fR(liq(r))}</span>
-          ${parcial?`<span class="pcard-parcial-sub"><b>${fR(r.valor_pago)}</b> já recebido</span>`:''}
-        </div>
+      <div class="pcard lc-card lc-ct-item lc-fin-row${pago?' done':''}${parcial?' parcial':''}${isVenc(r)&&!pago?' venc':''}"${lcCorTipo(r.tipo)}>
+        <div class="lc-fin-cell lc-fin-date"><span class="lc-fin-mobile-label">Vencimento</span><strong>${r.prev_pgto?fDM(r.prev_pgto):'Sem data'}</strong>${r.prev_pgto===hoje?'<small>neste dia</small>':''}</div>
+        <div class="lc-fin-cell lc-fin-desc"><span class="lc-fin-mobile-label">Descrição</span><strong>${esc(r.tipo||'Lançamento')}</strong>${obs?`<small title="${esc(obs)}">${esc(obs)}</small>`:''}${r.data_pagamento?`<small class="pcard-pago-tag">✓ pago em ${fDM(r.data_pagamento)}</small>`:''}</div>
+        <div class="lc-fin-cell lc-fin-cat"><span class="lc-fin-mobile-label">Categoria</span>${tipTag(r.tipo)}${fora?`<small class="lc-ct-fora-nota">${opt.foraLabel||'fora do filtro'}</small>`:''}</div>
+        <div class="lc-fin-cell lc-fin-status"><span class="lc-fin-mobile-label">Status</span><span class="lc-fin-status-badge ${statusCls}">${status}</span>${parcial?`<small>${fR(r.valor_pago)} recebido</small>`:''}</div>
+        <div class="lc-fin-cell lc-fin-value"><span class="lc-fin-mobile-label">Valor</span><strong>${com?'+ ':''}${fR(liq(r))}</strong>${parcial?`<small>Saldo ${fR(r.saldo)}</small>`:''}</div>
+        <div class="lc-fin-cell lc-fin-actions"><span class="lc-fin-mobile-label">Ações</span><button type="button" class="lc-fin-edit" onclick="event.stopPropagation();${pre}swDo(${i},0)" aria-label="Editar lançamento" title="Editar lançamento">✎ Editar</button></div>
       </div>
     </div>`;
   };
@@ -14052,7 +14047,10 @@ function lcContratoHtml(g,fecharBusca,opt){
       </div>
       <div class="ct-sec">Valores</div>
     </div>
-    <div class="lc-parcelas-grid">${corpo}</div>
+    <div class="lc-fin-table">
+      <div class="lc-fin-table-head"><span>Vencimento</span><span>Descrição</span><span>Categoria</span><span>Status</span><span>Valor (R$)</span><span>Ações</span></div>
+      <div class="lc-parcelas-grid">${corpo}</div>
+    </div>
     ${aviso}
     <div class="lc-ct-foot">
       <span class="lc-ct-foot-l">${ehBoleto?'Total do boleto':(ehContrato?'Total do contrato':'Total parcelado')}${nFora?`<small class="lc-ct-fora-nota">inclui ${nFora} ${opt.foraLabel||'fora do filtro'}</small>`:''}${par?`<button type="button" class="lc-ct-ajust" onclick="event.stopPropagation();ajustarTotalContrato(${par.loc.i},${par.com.i})">✎ Ajustar total</button>`:''}${(!multiData&&pagosIdx.length)?`<button type="button" class="lc-ct-ajust" onclick="event.stopPropagation();reverterPagamentoLote([${pagosIdx.join(',')}])">↺ Reverter pagamento</button>`:''}</span>
@@ -17608,5 +17606,44 @@ html body #page-resumo #agFrotaDash > .ag-frota-head{
 }
 html body #page-resumo #agFrotaDash > .ag-frota-head > span{ display:block !important; flex:1 1 auto !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; font-size:12px !important; font-weight:700 !important; }
 @media (min-width:761px){ html body #page-resumo #agFrotaDash > .ag-frota-head{ padding:0 22px !important; } }
+</style>
+
+<style id="estilo-lancamentos-financeiro-premium">
+/* Tabela financeira dos lançamentos: utiliza exclusivamente tokens do tema. */
+.lc-fin-table{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.lc-fin-table-head,.lc-fin-row{display:grid;grid-template-columns:minmax(92px,.9fr) minmax(130px,1.35fr) minmax(100px,1fr) minmax(105px,.95fr) minmax(115px,1fr) minmax(92px,.75fr);align-items:center;gap:12px}
+.lc-fin-table-head{padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--ink3);font-size:10.5px;font-weight:800;letter-spacing:.045em;text-transform:uppercase}
+.lc-fin-table .lc-ct-itens{gap:0}
+.lc-fin-table .rp-sec{border:0;border-radius:0;margin:0}
+.lc-fin-table .rp-sec-h{margin:0;padding:7px 14px;background:var(--surface2);border-bottom:1px solid var(--line);font-size:11px}
+.lc-fin-table .lc-ct-sw{border:0;border-radius:0!important;border-bottom:1px solid var(--line)}
+.lc-fin-table .lc-ct-sw:last-child{border-bottom:0}
+.lc-fin-table .lc-fin-row{box-sizing:border-box;width:100%;min-height:58px;padding:9px 14px;border:0!important;border-radius:0!important;background:var(--card)!important;box-shadow:none!important;display:grid;gap:12px}
+.lc-fin-cell{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;color:var(--ink2);font-size:12px}
+.lc-fin-cell strong{font-size:12.5px;font-weight:750;color:var(--ink)}
+.lc-fin-cell small{font-size:10.5px;color:var(--ink3);line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.lc-fin-date strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lc-fin-date small{color:var(--blue);font-weight:700}
+.lc-fin-value{align-items:flex-end;text-align:right}
+.lc-fin-value strong{font-size:14px;font-weight:850;color:var(--blue);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lc-fin-status-badge{display:inline-flex;align-items:center;border-radius:20px;padding:4px 9px;font-size:10.5px;font-weight:750;white-space:nowrap;background:var(--surface2);color:var(--ink2)}
+.lc-fin-status-badge.recebido{background:var(--green-soft);color:var(--green)}
+.lc-fin-status-badge.parcial{background:var(--amber-soft);color:var(--amber)}
+.lc-fin-status-badge.vencido{background:var(--red-soft);color:var(--red)}
+.lc-fin-status-badge.hoje{background:var(--blue-soft);color:var(--blue)}
+.lc-fin-edit{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink2);font:700 11px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.lc-fin-edit:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.lc-fin-mobile-label{display:none}
+.lc-fin-row:hover{background:var(--surface)!important}
+@media(max-width:760px){
+ .lc-fin-table-head{display:none}
+ .lc-fin-table .lc-fin-row{grid-template-columns:1fr auto;gap:9px 12px;padding:11px 12px}
+ .lc-fin-cell{gap:2px}
+ .lc-fin-mobile-label{display:block;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
+ .lc-fin-date{grid-column:1;grid-row:1}.lc-fin-desc{grid-column:1;grid-row:2}
+ .lc-fin-cat{grid-column:1;grid-row:3}.lc-fin-status{grid-column:2;grid-row:1;align-items:flex-end;text-align:right}
+ .lc-fin-value{grid-column:2;grid-row:2;align-items:flex-end}.lc-fin-actions{grid-column:2;grid-row:3;align-items:flex-end}
+ .lc-fin-value strong{font-size:14px}.lc-fin-table .rp-sec-h{padding-left:12px;padding-right:12px}
+}
 </style>
 </html>
