@@ -14102,8 +14102,16 @@ function lcContratoHtml(g,fecharBusca,opt){
     ?`<span class="agi-prev-range"><span class="agi-prev-lbl">Previsões de pagamento</span><strong>${venc0.length?fDM(venc0[0]):'Sem data'} → ${venc0.length?fDM(venc0[venc0.length-1]):'Sem data'}</strong><small>${datas.length} datas</small></span>`
     :`<span class="agi-prev-date${todosPagos?' paid':algumVenc?' late':hojeCard?' today':''}"><span class="agi-prev-lbl">Previsão de pagamento</span><strong>${r0.prev_pgto?fDM(r0.prev_pgto):'Sem data'}</strong></span>`;
   const idAttr=opt.id?` id="${opt.id}"`:'';
+  const faixaDatas=venc0.length>1?`${fDM(venc0[0])} → ${fDM(venc0[venc0.length-1])}`:(r0.prev_pgto?fDM(r0.prev_pgto):'Sem vencimento');
   return `<div${idAttr} class="lc-ct${todosPagos?' done':''}${algumVenc?' venc':''}${hojeCard?' hoje-card':''}${multiData?'':' lc-ct-1d'}" data-dia="${r0.prev_pgto||''}">
     <div class="lc-ct-hd">
+      <div class="pcard-top lc-ct-summary">
+        ${placaRotativaHtml(r0.placa)}
+        <span class="pcard-name">${esc(r0.cliente||'—')}</span>
+        <span class="lc-ct-summary-meta">${itens.length} lançamento${itens.length===1?'':'s'} · ${faixaDatas}</span>
+        <span class="lc-ct-summary-total">${fR(total)}</span>
+        <button type="button" class="lc-ct-toggle" aria-expanded="false" onclick="event.stopPropagation();lcAlternarContrato(this)" title="Expandir lançamentos">＋ Ver lançamentos</button>
+      </div>
       <div class="lc-ct-vinc">
         <span class="lc-ct-badge${ehContrato?'':' parc'}">${ehContrato?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Mesmo contrato':'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Compra parcelada'}</span>
         ${resumo?`<span class="lc-ct-stat">${resumo}</span>`:''}
@@ -17777,19 +17785,32 @@ html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expan
 html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .lc-ct-hd{padding-bottom:14px!important}
 html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct.lc-ct-expanded .lc-ct-summary{border-bottom:1px solid var(--line)!important}
 @media(max-width:900px){
- html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-table-head{display:none!important}
- html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-row{grid-template-columns:minmax(0,1fr) auto!important;gap:9px 14px!important;padding:12px!important}
- html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-date{grid-column:1;grid-row:1}
- html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-desc{grid-column:1;grid-row:2}
- html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-cat{grid-column:1;grid-row:3}
- html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-status{grid-column:2;grid-row:1;align-items:flex-end!important;text-align:right!important}
- html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-value{grid-column:2;grid-row:2}
- html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-actions{grid-column:2;grid-row:3}
- html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-mobile-label{display:block!important;font-size:9px!important;font-weight:800!important;letter-spacing:.04em!important;text-transform:uppercase!important;color:var(--ink3)!important}
+ html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-table{overflow-x:auto!important;overscroll-behavior-x:contain!important}
+ html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-table-head{display:grid!important}
+ html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-row{grid-template-columns:92px minmax(130px,1.25fr) 100px 112px 120px 92px!important;min-width:690px!important;gap:10px!important;padding:10px 12px!important}
+ html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-mobile-label{display:none!important}
  html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .ct-info{grid-template-columns:1fr!important;gap:0!important}
  html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .ct-row{flex-direction:row!important;align-items:center!important;padding:8px 0!important}
  html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .ct-row+.ct-row{border-left:0!important;border-top:1px solid var(--line)!important}
 }
+
+/* Lista de contratos: cada contrato inicia recolhido; os lançamentos são linhas únicas. */
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .ct-info,
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .ct-sec,
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .lc-fin-table,
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .lc-ct-foot,
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .lc-ct-aviso{display:none!important}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-table{overflow-x:auto!important;}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-table-head,
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-row{grid-template-columns:minmax(92px,.82fr) minmax(130px,1.2fr) minmax(95px,.9fr) minmax(105px,.95fr) minmax(120px,1fr) minmax(88px,.72fr)!important;}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-row{min-width:680px!important;grid-auto-flow:column!important;}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-cell{grid-row:1!important;}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-mobile-label{display:none!important}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-desc strong{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-status{align-items:flex-start!important;text-align:left!important}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-actions{align-items:center!important}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-ct-summary{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px 14px!important;}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-ct-summary-total{margin-left:auto!important;}
 </style>
 
 </html>
