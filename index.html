@@ -9450,9 +9450,12 @@ function bxContratoHtml(grp,dia,isHoje,isVencDia){
   const linhas=itens.map(({r})=>bxRowHtml(r,dia,isHoje,isVencDia,true)).join('');
   return `<div class="lc-ct${todosPagos?' done':''}${algumVenc?' venc':''}${hojeCard?' hoje-card':''}">
     <div class="lc-ct-hd">
-      <div class="pcard-top">
+      <div class="pcard-top lc-ct-summary">
         <span class="placa">${esc(r0.placa)}</span>
         <span class="pcard-name">${esc(r0.cliente||'—')}</span>
+        <span class="lc-ct-summary-meta">${itens.length} lançamento${itens.length===1?'':'s'} · ${r0.prev_pgto?fDM(r0.prev_pgto):'Sem vencimento'}</span>
+        <span class="lc-ct-summary-total">${fR(total)}</span>
+        <button type="button" class="lc-ct-toggle" aria-expanded="false" onclick="event.stopPropagation();lcAlternarContrato(this)" title="Expandir lançamentos">＋ Ver lançamentos</button>
       </div>
       <div class="ct-info">
         <div class="ct-row"><span class="ct-k">Proprietário</span><span class="ct-v"><span class="ddot" style="background:${col}"></span>${esc(donos.join(' · '))}</span></div>
@@ -9556,7 +9559,7 @@ function lancDiasHtml(rows,all){
     const partes=[], atalhos=new Map(), feitos=new Set();
     items.forEach(r=>{
       const k=chaveVinculo(r), g=vinc.get(k)||[];
-      if(g.length<2){partes.push({html:lcCardHtml(r,idx.get(r),false)});return;}
+      if(g.length<2&&!g.some(x=>x.saida||x.retorno)){partes.push({html:lcCardHtml(r,idx.get(r),false)});return;}
       if(ancora.get(k)===dia){
         if(feitos.has(k))return;
         feitos.add(k);
@@ -13851,7 +13854,7 @@ function lcItensContratoHtml(items,fecharBusca){
     if(!mapa.has(k))mapa.set(k,[]);
     mapa.get(k).push(it);
   });
-  return [...mapa.values()].map(g=>g.length<2
+  return [...mapa.values()].map(g=>g.length<2&&!g.some(it=>it.r.saida||it.r.retorno)
     ?lcCardHtml(g[0].r,g[0].i,fecharBusca)
     :lcContratoHtml(g,fecharBusca)).join('');
 }
@@ -13998,6 +14001,21 @@ function ajustarTotalContrato(iLoc,iCom){
     dbUpdate(loc); dbUpdate(com); renderAll();
   });
 }
+function lcAlternarContrato(btn){
+  const card=btn&&btn.closest('.lc-ct'); if(!card)return;
+  const aberto=card.classList.toggle('lc-ct-expanded');
+  btn.setAttribute('aria-expanded',aberto?'true':'false');
+  btn.innerHTML=aberto?'− Ocultar lançamentos':'＋ Ver lançamentos';
+  btn.title=aberto?'Recolher lançamentos':'Expandir lançamentos';
+}
+function lcExpandirAntesEditar(btn){
+  const card=btn&&btn.closest('.lc-ct'); if(!card)return;
+  if(!card.classList.contains('lc-ct-expanded')){
+    card.classList.add('lc-ct-expanded');
+    const toggle=card.querySelector('.lc-ct-toggle');
+    if(toggle){toggle.setAttribute('aria-expanded','true');toggle.innerHTML='− Ocultar lançamentos';toggle.title='Recolher lançamentos';}
+  }
+}
 function lcContratoHtml(g,fecharBusca,opt){
   opt=opt||{};
   const pre=fecharBusca?'closeSearch();':'';
@@ -14047,7 +14065,7 @@ function lcContratoHtml(g,fecharBusca,opt){
         <div class="lc-fin-cell lc-fin-cat"><span class="lc-fin-mobile-label">Categoria</span>${tipTag(r.tipo)}${fora?`<small class="lc-ct-fora-nota">${opt.foraLabel||'fora do filtro'}</small>`:''}</div>
         <div class="lc-fin-cell lc-fin-status"><span class="lc-fin-mobile-label">Status</span><span class="lc-fin-status-badge ${statusCls}">${status}</span>${parcial?`<small>${fR(r.valor_pago)} recebido</small>`:''}</div>
         <div class="lc-fin-cell lc-fin-value"><span class="lc-fin-mobile-label">Valor</span><strong>${com?'+ ':''}${fR(liq(r))}</strong>${parcial?`<small>Saldo ${fR(r.saldo)}</small>`:''}</div>
-        <div class="lc-fin-cell lc-fin-actions"><span class="lc-fin-mobile-label">Ações</span><button type="button" class="lc-fin-edit" onclick="event.stopPropagation();${pre}swDo(${i},0)" aria-label="Editar lançamento" title="Editar lançamento">✎ Editar</button></div>
+        <div class="lc-fin-cell lc-fin-actions"><span class="lc-fin-mobile-label">Ações</span><button type="button" class="lc-fin-edit" onclick="event.stopPropagation();lcExpandirAntesEditar(this);${pre}swDo(${i},0)" aria-label="Editar lançamento" title="Editar lançamento">✎ Editar</button></div>
       </div>
     </div>`;
   };
@@ -17746,6 +17764,18 @@ html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-ct-tot{font-
 html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-ct-foot-l{font-size:13px!important;font-weight:700!important;color:var(--ink)!important}
 html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-ct-foot-l small{display:block!important;margin-top:4px!important;color:var(--ink3)!important;font-size:11px!important}
 html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-ct-sw::before,html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-ct-sw::after{display:none!important}
+/* Contratos em lista compacta: detalhes só aparecem ao expandir ou editar. */
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-ct-summary{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px 14px!important;padding:0 0 14px!important;border:0!important;min-height:48px!important}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-ct-summary-meta{margin-left:auto!important;color:var(--ink3)!important;font-size:12px!important;font-weight:600!important;white-space:nowrap!important}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-ct-summary-total{color:var(--blue)!important;font-size:16px!important;font-weight:850!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-ct-toggle{min-height:36px!important;padding:7px 12px!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--surface)!important;color:var(--ink2)!important;font-size:12px!important;font-weight:750!important;cursor:pointer!important;white-space:nowrap!important}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .ct-info,
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .ct-sec,
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .lc-fin-table,
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .lc-ct-foot,
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .lc-ct-aviso{display:none!important}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct:not(.lc-ct-expanded) .lc-ct-hd{padding-bottom:14px!important}
+html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct.lc-ct-expanded .lc-ct-summary{border-bottom:1px solid var(--line)!important}
 @media(max-width:900px){
  html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-table-head{display:none!important}
  html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-ct .lc-fin-row{grid-template-columns:minmax(0,1fr) auto!important;gap:9px 14px!important;padding:12px!important}
