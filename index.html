@@ -2581,6 +2581,7 @@ html[data-theme="dark"] .day-items .lc-ct { background: #2d4160; border: 1px sol
 .lc-ct.done .lc-ct-tot { color: var(--ink3); }
 .lc-ct-foot-l { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .lc-ct-ajust { border: 1px solid var(--line); background: transparent; color: var(--ink2); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.lc-ct-edit-all{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:4px 9px!important;border:1px solid var(--line)!important;border-radius:7px;background:var(--surface)!important;color:var(--blue)!important;font-weight:700!important;white-space:nowrap}
 .lc-ct-aviso > span { flex: 1 1 200px; }
 .lc-ct-aviso { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--amber-soft); color: var(--amber); font-size: 12px; line-height: 1.4; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .lc-ct-fix { margin-left: auto; border: 0; border-radius: 8px; padding: 5px 12px; font: inherit; font-weight: 700; background: var(--amber); color: #fff; cursor: pointer; }
@@ -13961,7 +13962,8 @@ function lcContratoHtml(g,fecharBusca,opt){
     if(da!==db)return da<db?-1:1;
     return ordemTipoContrato(a.r.tipo)-ordemTipoContrato(b.r.tipo)||ordemParcela(a.r,b.r);
   });
-  const r0=(itens.find(it=>!it.fora)||itens[0]).r, col=DC[r0.dono]||'#888';
+  const itemBase=itens.find(it=>!it.fora)||itens[0];
+  const r0=itemBase.r, idxEditContrato=itemBase.i, col=DC[r0.dono]||'#888';
   const total=itens.reduce((a,{r})=>a+liq(r),0);
   const saldo=itens.reduce((a,{r})=>a+(isPago(r)?0:fN(r.saldo)),0);
   const pagoTot=itens.reduce((a,{r})=>a+fN(r.valor_pago),0);
@@ -14062,7 +14064,7 @@ function lcContratoHtml(g,fecharBusca,opt){
     <div class="lc-parcelas-grid">${corpo}</div>
     ${aviso}
     <div class="lc-ct-foot">
-      <span class="lc-ct-foot-l">${ehBoleto?'Total do boleto':(ehContrato?'Total do contrato':'Total parcelado')}${nFora?`<small class="lc-ct-fora-nota">inclui ${nFora} ${opt.foraLabel||'fora do filtro'}</small>`:''}${par?`<button type="button" class="lc-ct-ajust" onclick="event.stopPropagation();ajustarTotalContrato(${par.loc.i},${par.com.i})">✎ Ajustar total</button>`:''}${(!multiData&&pagosIdx.length)?`<button type="button" class="lc-ct-ajust" onclick="event.stopPropagation();reverterPagamentoLote([${pagosIdx.join(',')}])">↺ Reverter pagamento</button>`:''}</span>
+      <span class="lc-ct-foot-l">${ehBoleto?'Total do boleto':(ehContrato?'Total do contrato':'Total parcelado')}${ehContrato?`<button type="button" class="lc-ct-ajust lc-ct-edit-all" onclick="event.stopPropagation();${pre}openEdit(${idxEditContrato})" title="Editar os lançamentos deste contrato">✎ Editar contrato</button>`:''}${nFora?`<small class="lc-ct-fora-nota">inclui ${nFora} ${opt.foraLabel||'fora do filtro'}</small>`:''}${par?`<button type="button" class="lc-ct-ajust" onclick="event.stopPropagation();ajustarTotalContrato(${par.loc.i},${par.com.i})">✎ Ajustar total</button>`:''}${(!multiData&&pagosIdx.length)?`<button type="button" class="lc-ct-ajust" onclick="event.stopPropagation();reverterPagamentoLote([${pagosIdx.join(',')}])">↺ Reverter pagamento</button>`:''}</span>
       <span class="lc-ct-foot-r">
         <span class="lc-ct-tot">${fR(total)}</span>
         ${todosPagos?`<span class="pcard-parcial-sub" style="color:var(--green)">✓ recebido</span>`
