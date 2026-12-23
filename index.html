@@ -10914,6 +10914,13 @@ function placaRotativaHtml(placa,classe=''){
   return `<span class="placa placa-rotativa ${classe}" data-placa="${esc(p)}" data-modelo="${esc(modelo)}">${esc(p)}</span>`;
 }
 let placaRotativaModelo=false;
+document.addEventListener('click',e=>{
+  const el=e.target.closest&&e.target.closest('.placa-rotativa:not(.rb-veic-placa)');
+  if(!el||!el.dataset.modelo)return;
+  e.preventDefault();e.stopPropagation();
+  const ver=el.classList.toggle('mostrando-modelo');
+  el.textContent=ver?el.dataset.modelo:el.dataset.placa;
+},true);
 function alternarPlacasModelo(){
   placaRotativaModelo=!placaRotativaModelo;
   document.querySelectorAll('.placa-rotativa:not(.rb-veic-placa)').forEach(el=>{
@@ -10922,7 +10929,7 @@ function alternarPlacasModelo(){
     el.classList.toggle('mostrando-modelo',placaRotativaModelo&&!!modelo);
   });
 }
-if(!window._agiPlacaRotativaTimer)window._agiPlacaRotativaTimer=setInterval(alternarPlacasModelo,3000);
+
 function nomeDuplo(nome,o){
   const rows=[...(o?.atrRows||[]),...(o?.venRows||[]),...(o?.recRows||[])];
   rows.sort((a,b)=>(b.prev_pgto||b.saida||'').localeCompare(a.prev_pgto||a.saida||''));
@@ -18094,4 +18101,13 @@ html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-i
   window.renderLanc=function(){original.apply(this,arguments);aplicar();};
 })();
 </script>
+<style id="lanc-centralizado">
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lx-cols span{padding:0!important;text-align:center!important;justify-self:stretch}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-c{text-align:center!important;padding:0 4px!important;justify-content:center}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-d{align-items:center!important}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-d>span{justify-content:center;width:100%}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-id>.placa{width:92px;justify-content:center;text-align:center;cursor:pointer}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-id>span:last-child{flex:1;align-items:center;text-align:center}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-row>.lc-ct-toggle{justify-self:center}
+</style>
 </html>
