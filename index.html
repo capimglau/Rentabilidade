@@ -6572,7 +6572,7 @@ html[data-theme="dark"] body #mainDock .ntab.on{color:#fff !important;background
 
 <!-- LANÇAMENTOS -->
 <div class="page" id="page-lancamentos">
-  <div class="lx-title"><b class="lx-logo">Estilo<i>RENT A CAR</i></b><em>≣</em><div><h2>Lançamentos / Contratos</h2><p>Gestão de contratos e movimentações financeiras</p></div><button type="button" onclick="go('novo')">＋ Novo Contrato</button></div>
+  <div class="lx-title"><em>≣</em><div><h2>Lançamentos / Contratos</h2><p>Gestão de contratos e movimentações financeiras</p></div><button type="button" onclick="go('novo')">＋ Novo Contrato</button></div>
   <div class="lf-searchbar">
     <input type="text" id="lf-q" class="search-input" placeholder="Buscar placa, cliente, proprietário, observação, nº do cartão…" autocomplete="off" oninput="renderLanc()">
   </div>
@@ -14127,7 +14127,7 @@ function lcContratoHtml(g,fecharBusca,opt){
       <div class="lc-ct-summary lc-contract-line">
         <button type="button" class="lx-chev" aria-label="Abrir ou fechar" onclick="event.stopPropagation();this.parentNode.querySelector('.lc-ct-toggle').click()"></button>
         <div class="lc-contract-ident">${placaRotativaHtml(r0.placa)}<span class="lc-contract-name"><strong>${esc(r0.cliente||'—')}</strong><small>${ehContrato?'Contrato':'Compra parcelada'} · ${esc(donos.join(' · '))}${resumo?` · ${resumo.replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ')}`:''}</small></span></div>
-        <div class="lc-contract-field lc-datas"><span><em>Período</em><b>${ehContrato?`${fDM(r0.saida)} → ${fDM(r0.retorno)}`:faixaDatas}</b></span><span><em>${todosPagos?'Pago':(efetivas.length?'Pagto':'Previsto')}</em>${pagamentoHtml}</span></div>
+        <div class="lc-contract-field lc-datas"><span class="lc-entrada"><em>${todosPagos?'Entrou':'Entrada'}</em>${pagamentoHtml}</span><span><em>Período</em><b>${ehContrato?`${fDM(r0.saida)} → ${fDM(r0.retorno)}`:faixaDatas}</b></span></div>
         <div class="lc-contract-field"><small>Pagamento</small><strong>${formas.length>1?'Várias formas':fFormaLabel(r0.forma)}</strong></div>
         <div class="lc-contract-state"><span class="lc-fin-status-badge ${statusResumoCls}">${statusResumo}</span><small>${itens.length} lançamento${itens.length===1?'':'s'}</small></div>
         <strong class="lc-ct-summary-total">${fR(total)}</strong>
@@ -18018,6 +18018,22 @@ html body:not(#_) :is(#page-lancamentos,#searchResults) .lc-contract-line>.lc-co
 html body:not(#_) :is(#page-lancamentos,#searchResults) .lc-contract-line>.lc-ct-summary-total{grid-area:3/3;justify-self:end}
 html body:not(#_) :is(#page-lancamentos,#searchResults) .lc-contract-line>.lc-ct-toggle{grid-area:4/2;justify-self:start;margin:0!important}
 html body:not(#_) :is(#page-lancamentos,#searchResults) .lc-contract-line>.lx-more{grid-area:4/3;justify-self:end}
+}
+</style>
+<style id="lanc-lista-mobile">
+html body:not(#_):not(#__) :is(#page-lancamentos,#searchResults) :is(.day-group,.day-items){margin:0!important;padding:0!important;gap:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;min-width:0!important}
+html body:not(#_):not(#__) :is(#page-lancamentos,#searchResults) .lc-ct{margin:0!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #dbe2ef!important;border-radius:0!important}
+html body:not(#_):not(#__) :is(#page-lancamentos,#searchResults) .lc-datas .lc-entrada .lc-contract-payment-date{font-size:14px!important}
+@media(max-width:700px){
+html body:not(#_):not(#__) #page-lancamentos #lancBody{zoom:1!important;gap:0!important}
+html body:not(#_):not(#__) #page-lancamentos .lx-title{flex-wrap:wrap}
+html body:not(#_):not(#__) :is(#page-lancamentos,#searchResults) .lc-contract-name strong{font-size:17px!important;white-space:normal!important}
+html body:not(#_):not(#__) :is(#page-lancamentos,#searchResults) .lc-contract-name small{font-size:13px!important}
+html body:not(#_):not(#__) :is(#page-lancamentos,#searchResults) .lc-datas>span{font-size:14px}
+html body:not(#_):not(#__) :is(#page-lancamentos,#searchResults) .lc-datas em{font-size:11px;width:66px;flex-basis:66px}
+html body:not(#_):not(#__) :is(#page-lancamentos,#searchResults) .lc-fin-status-badge{font-size:13px!important}
+html body:not(#_):not(#__) :is(#page-lancamentos,#searchResults) .lc-ct .lc-ct-summary-total{font-size:18px!important}
+html body:not(#_):not(#__) :is(#page-lancamentos,#searchResults) .lc-ct .lc-ct-toggle{font-size:14px!important}
 }
 </style>
 </html>
