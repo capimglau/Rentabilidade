@@ -9520,7 +9520,7 @@ function renderLanc(){
   // mês…) marcadas "fora do filtro" — senão uma Locação baixada (até sem
   // querer) sumia e o cartão ficava só com a Comissão, sem dar pra ver nem
   // reverter o que aconteceu. Os totais do topo e do dia seguem o filtro.
-  body.innerHTML='<div class="lx-cols">'+['Contrato / Cliente','Vencimento','Pagamento','Status','Valor total','',''].map(t=>`<span>${t}</span>`).join('')+'</div>'+lancDiasHtml(rows,all);
+  body.innerHTML='<div class="lx-cols">'+['Veículo','Cliente','Vencimento','Pagamento','Status','Valor total','',''].map(t=>`<span>${t}</span>`).join('')+'</div>'+lancDiasHtml(rows,all);
 }
 // Lançamentos divididos por data de vencimento, com o somatório do dia no
 // cabeçalho — mesma divisão visual dos Recebimentos, pra as duas telas se
@@ -18048,9 +18048,9 @@ html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-i
 </style>
 <script>
 (function(){
-  const COLS={'Contrato / Cliente':1,'Vencimento':2,'Pagamento':3,'Status':4,'Valor total':5};
+  const COLS={'Veículo':0,'Cliente':1,'Vencimento':2,'Pagamento':3,'Status':4,'Valor total':5};
   const filtros={}; let ordem=null;
-  const txt=(ct,k)=>{const c=ct.querySelector('.lm-row').children[k];
+  const txt=(ct,k)=>{if(k===0)return ct.querySelector('.lm-id .placa')?.dataset.placa||'';const c=ct.querySelector('.lm-row').children[k];
     const e=k==1?c.querySelector('strong'):k==2?c.firstElementChild:c; return e.textContent.trim();};
   const chave=(v,k)=>{
     if(k==2){const m=v.match(/(\d\d)\/(\d\d)\/(\d\d)/); return m?m[3]+m[2]+m[1]:'';}
@@ -18067,7 +18067,7 @@ html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-i
       rs.sort((a,b)=>comparar(txt(a,ordem.k),txt(b,ordem.k),ordem.k)*ordem.d).forEach(ct=>alvo.appendChild(ct));
     }
     document.querySelectorAll('#page-lancamentos .lx-cols span').forEach(h=>{
-      const k=COLS[h.textContent.trim()]; if(!k)return;
+      const k=COLS[h.textContent.trim()]; if(k===undefined)return;
       h.dataset.k=k; h.classList.toggle('on',!!filtros[k]||ordem?.k===k);});
   }
   function abrir(h){
@@ -18109,5 +18109,13 @@ html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-d
 html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-id>.placa{width:92px;justify-content:center;text-align:center;cursor:pointer}
 html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-id>span:last-child{flex:1;align-items:center;text-align:center}
 html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-row>.lc-ct-toggle{justify-self:center}
+</style>
+<style id="lanc-veiculo-cliente">
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults){--g:24px 112px 170px 170px 80px 108px 108px 132px 34px}
+@media(max-width:700px){html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults){--g:22px 112px 146px 160px 66px 98px 100px 128px 34px}}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-id{grid-column:span 2;display:grid!important;grid-template-columns:subgrid;column-gap:0;padding:0!important}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-id>.placa{justify-self:center}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-id>span:last-child{min-width:0;padding:0 4px}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-id strong{white-space:normal!important;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 </style>
 </html>
