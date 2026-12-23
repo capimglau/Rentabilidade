@@ -17858,3 +17858,35 @@ html body :is(#page-lancamentos,#mSearch,#searchResults) .lc-contract-payment-da
 </style>
 
 </html>
+
+/* ===== LANÇAMENTOS — LINHA DE CONTRATO (override final, isolado) =====
+   Este bloco é a única autoridade visual da linha compacta. Escopo restrito
+   à tela Lançamentos; não altera Busca, Recebimentos, Dashboard ou outros temas. */
+#page-lancamentos .lc-ct{display:block!important;margin:0!important;padding:0!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:var(--card)!important;box-shadow:none!important;overflow:visible!important}
+#page-lancamentos .lc-ct-hd,#page-lancamentos .lc-ct-summary,#page-lancamentos .lc-ct .lc-contract-line{background:var(--card)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#page-lancamentos .lc-ct .lc-contract-line{display:grid!important;grid-template-columns:minmax(145px,1.45fr) minmax(88px,.82fr) minmax(82px,.78fr) minmax(105px,1fr) minmax(82px,.78fr) minmax(118px,1.08fr) minmax(90px,.88fr) auto!important;align-items:center!important;gap:0!important;width:100%!important;min-width:0!important;min-height:76px!important;margin:0!important;padding:10px 12px!important;flex-wrap:nowrap!important}
+#page-lancamentos .lc-contract-ident{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;padding:0 9px 0 0!important}
+#page-lancamentos .lc-contract-ident .placa{flex:0 0 auto!important;max-width:70px!important}
+#page-lancamentos .lc-contract-name{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important}
+#page-lancamentos .lc-contract-name strong{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--ink)!important;font-size:13px!important;font-weight:700!important}
+#page-lancamentos .lc-contract-name small,#page-lancamentos .lc-contract-field small,#page-lancamentos .lc-contract-state small{display:block!important;color:var(--ink3)!important;font-size:9.5px!important;line-height:1.25!important;white-space:normal!important}
+#page-lancamentos .lc-contract-field,#page-lancamentos .lc-contract-state{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;min-width:0!important;height:100%!important;padding:0 8px!important;border-left:1px solid var(--line)!important}
+#page-lancamentos .lc-contract-field strong{display:block!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--ink)!important;font-size:10.5px!important;font-weight:650!important}
+#page-lancamentos .lc-contract-field .ddot{display:inline-block!important;flex:0 0 auto!important}
+#page-lancamentos .lc-contract-state{align-items:flex-start!important}
+#page-lancamentos .lc-contract-state .lc-fin-status-badge{font-size:9px!important;padding:3px 6px!important}
+#page-lancamentos .lc-contract-payment-date{display:flex!important;flex-direction:column!important;gap:2px!important;font-size:10px!important;line-height:1.25!important;font-weight:700!important;white-space:normal!important;font-variant-numeric:tabular-nums!important}
+#page-lancamentos .lc-contract-payment-date.pending{color:var(--ink2)!important}
+#page-lancamentos .lc-contract-payment-date.paid{color:var(--green)!important}
+#page-lancamentos .lc-contract-payment-date.mixed{color:var(--ink2)!important}
+#page-lancamentos .lc-ct .lc-ct-summary-total{display:block!important;margin:0!important;padding:0 8px!important;border-left:1px solid var(--line)!important;text-align:right!important;color:var(--blue)!important;font-size:14px!important;font-weight:800!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#page-lancamentos .lc-ct .lc-ct-toggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:0 0 0 8px!important;min-height:32px!important;padding:5px 9px!important;border:1px solid var(--line)!important;border-radius:18px!important;background:var(--card)!important;color:var(--blue)!important;font-size:10px!important;font-weight:700!important;white-space:nowrap!important}
+#page-lancamentos .lc-ct:not(.lc-ct-expanded) .ct-info,#page-lancamentos .lc-ct:not(.lc-ct-expanded) .ct-sec,#page-lancamentos .lc-ct:not(.lc-ct-expanded) .lc-fin-table,#page-lancamentos .lc-ct:not(.lc-ct-expanded) .lc-ct-foot,#page-lancamentos .lc-ct:not(.lc-ct-expanded) .lc-ct-aviso{display:none!important}
+#page-lancamentos .lc-ct.lc-ct-expanded .lc-fin-table{display:block!important;margin:0 12px 8px!important;padding:0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:var(--card)!important;overflow-x:auto!important}
+#page-lancamentos .lc-ct.lc-ct-expanded .lc-fin-table-head,#page-lancamentos .lc-ct.lc-ct-expanded .lc-fin-row{display:grid!important;grid-template-columns:88px minmax(120px,1.3fr) 95px 100px 105px 82px!important;gap:8px!important;min-width:650px!important}
+#page-lancamentos .lc-ct.lc-ct-expanded .lc-fin-table-head{padding:8px 10px!important;background:var(--surface)!important;color:var(--ink3)!important;border-bottom:1px solid var(--line)!important}
+#page-lancamentos .lc-ct.lc-ct-expanded .lc-fin-row{align-items:center!important;padding:9px 10px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:var(--card)!important;box-shadow:none!important}
+#page-lancamentos .lc-ct.lc-ct-expanded .lc-fin-mobile-label{display:none!important}
+#page-lancamentos .lc-ct.lc-ct-expanded .lc-ct-foot{display:flex!important;margin:0 12px!important;padding:9px 0!important;background:var(--card)!important;border-top:1px solid var(--line)!important}
+@media(max-width:760px){#page-lancamentos .lc-ct .lc-contract-line{grid-template-columns:minmax(132px,1.3fr) minmax(78px,.75fr) minmax(78px,.75fr) minmax(100px,1fr) minmax(80px,.75fr) minmax(105px,1fr) minmax(82px,.8fr) auto!important;min-width:760px!important;min-height:70px!important;padding:9px 10px!important}#page-lancamentos .lc-ct{overflow-x:auto!important;overscroll-behavior-x:contain!important}}
+@media(prefers-reduced-motion:no-preference){#page-lancamentos .lc-ct{transition:background .15s ease!important}}
