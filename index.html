@@ -9520,7 +9520,7 @@ function renderLanc(){
   // mês…) marcadas "fora do filtro" — senão uma Locação baixada (até sem
   // querer) sumia e o cartão ficava só com a Comissão, sem dar pra ver nem
   // reverter o que aconteceu. Os totais do topo e do dia seguem o filtro.
-  body.innerHTML='<div class="lx-cols">'+['Contrato / Cliente','Datas','Pagamento','Status','Valor total','',''].map(t=>`<span>${t}</span>`).join('')+'</div>'+lancDiasHtml(rows,all);
+  body.innerHTML='<div class="lx-cols">'+['Contrato / Cliente','Vencimento','Pagamento','Status','Valor total','',''].map(t=>`<span>${t}</span>`).join('')+'</div>'+lancDiasHtml(rows,all);
 }
 // Lançamentos divididos por data de vencimento, com o somatório do dia no
 // cabeçalho — mesma divisão visual dos Recebimentos, pra as duas telas se
@@ -14127,7 +14127,7 @@ function lcContratoHtml(g,fecharBusca,opt){
       <div class="lm-row">
         <button type="button" class="lx-chev" aria-label="Abrir ou fechar" onclick="event.stopPropagation();this.parentNode.querySelector('.lc-ct-toggle').click()"></button>
         <div class="lm-id">${placaRotativaHtml(r0.placa)}<span><strong>${esc(r0.cliente||'—')}</strong><small>${ehContrato?'Contrato':'Compra parcelada'} · ${itens.length} item${itens.length===1?'':'s'}</small></span></div>
-        <div class="lm-c lm-d"><span><em>${todosPagos?'Entrou':'Entrada'}</em>${pagamentoHtml}</span><span><em>Período</em>${ehContrato?`${fDM(r0.saida)} → ${fDM(r0.retorno)}`:faixaDatas}</span></div>
+        <div class="lm-c lm-d"><span>${pagamentoHtml}</span><span>${ehContrato?`${fDM(r0.saida)} → ${fDM(r0.retorno)}`:faixaDatas}</span></div>
         <div class="lm-c">${formas.length>1?'Várias formas':fFormaLabel(r0.forma)}</div>
         <div class="lm-c"><span class="lc-fin-status-badge ${statusResumoCls}">${statusResumo}</span></div>
         <strong class="lm-c lm-v">${fR(total)}</strong>
@@ -17986,7 +17986,7 @@ html body #page-lancamentos .lc-fin-date[data-d]::before{text-shadow:0 0 3px #ff
 </style>
 
 <style id="lanc-modelo">
-html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults){--card:#fff;--line:#e1e7f2;--ink:#0b1536;--ink2:#26345c;--ink3:#56648a;--g:24px 190px 200px 80px 108px 108px 132px 34px}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults){--card:#fff;--line:#e1e7f2;--ink:#0b1536;--ink2:#26345c;--ink3:#56648a;--g:24px 190px 170px 80px 108px 108px 132px 34px}
 html body:not(#_) #page-lancamentos{background:#fff!important}
 html body:not(#_):not(#__):not(#___) #page-lancamentos #lancBody,html body:not(#_):not(#__):not(#___) #searchResults{zoom:1!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;gap:0!important;background:#fff!important}
 html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lx-cols{display:grid!important;grid-template-columns:var(--g);width:max-content;min-width:0!important;padding:8px 6px;font-size:11px;font-weight:700;color:var(--ink2);background:#f4f7fc;border-bottom:1px solid var(--line)}
@@ -18024,9 +18024,74 @@ html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-d
 html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-d em{font-style:normal;font-size:8.5px;text-transform:uppercase;color:#56648a;width:46px;flex:0 0 46px}
 html body:not(#_):not(#__):not(#___) #page-lancamentos .lx-title,html body:not(#_):not(#__):not(#___) #page-lancamentos #lf-total .search-total{display:none!important}
 @media(max-width:700px){
-html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults){--g:22px 190px 205px 66px 98px 100px 128px 34px}
+html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults){--g:22px 190px 160px 66px 98px 100px 128px 34px}
 html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-row{height:56px}
 html body:not(#_):not(#__):not(#___) :is(#page-lancamentos,#searchResults) .lm-id>:first-child{zoom:.92}
 }
 </style>
+<style id="lx-filtro-css">
+#page-lancamentos .lx-cols span[data-k]{cursor:pointer;user-select:none}
+#page-lancamentos .lx-cols span[data-k]::after{content:" ▾";opacity:.55}
+#page-lancamentos .lx-cols span.on{color:#1456e8}
+#lxPop{position:fixed;z-index:9999;width:230px;background:#fff;color:#0b1536;border:1px solid #d5def0;border-radius:12px;box-shadow:0 10px 30px rgba(10,20,60,.22);padding:8px;font-size:14px}
+#lxPop button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;padding:9px 8px;font-size:14px;cursor:pointer}
+#lxPop .lista{max-height:220px;overflow:auto;border-block:1px solid #e1e7f2;margin:4px 0}
+#lxPop label{display:flex;gap:8px;align-items:center;padding:7px 8px}
+#lxPop .ok{background:#1456e8;color:#fff;border-radius:8px;text-align:center;font-weight:700}
+</style>
+<script>
+(function(){
+  const COLS={'Contrato / Cliente':1,'Vencimento':2,'Pagamento':3,'Status':4,'Valor total':5};
+  const filtros={}; let ordem=null;
+  const txt=(ct,k)=>{const c=ct.querySelector('.lm-row').children[k];
+    const e=k==1?c.querySelector('strong'):k==2?c.firstElementChild:c; return e.textContent.trim();};
+  const chave=(v,k)=>{
+    if(k==2){const m=v.match(/(\d\d)\/(\d\d)\/(\d\d)/); return m?m[3]+m[2]+m[1]:'';}
+    if(k==5)return Number(v.replace(/[^\d,-]/g,'').replace(',','.'));
+    return v.toLocaleLowerCase('pt-BR');};
+  const comparar=(a,b,k)=>{const x=chave(a,k),y=chave(b,k);return x<y?-1:x>y?1:0;};
+  const linhas=()=>[...document.querySelectorAll('#lancBody .lc-ct')];
+  const fechar=()=>document.getElementById('lxPop')?.remove();
+  function aplicar(){
+    const rs=linhas();
+    rs.forEach(ct=>ct.style.display=Object.entries(filtros).every(([k,set])=>set.has(txt(ct,+k)))?'':'none');
+    if(ordem&&rs.length){
+      const alvo=rs[0].parentNode;
+      rs.sort((a,b)=>comparar(txt(a,ordem.k),txt(b,ordem.k),ordem.k)*ordem.d).forEach(ct=>alvo.appendChild(ct));
+    }
+    document.querySelectorAll('#page-lancamentos .lx-cols span').forEach(h=>{
+      const k=COLS[h.textContent.trim()]; if(!k)return;
+      h.dataset.k=k; h.classList.toggle('on',!!filtros[k]||ordem?.k===k);});
+  }
+  function abrir(h){
+    const k=+h.dataset.k; fechar();
+    const vals=[...new Set(linhas().map(ct=>txt(ct,k)))].sort((a,b)=>comparar(a,b,k));
+    const pop=document.createElement('div'); pop.id='lxPop';
+    pop.innerHTML='<button data-o="1">↑ Ordem crescente</button><button data-o="-1">↓ Ordem decrescente</button><div class="lista"><label><input type="checkbox" class="todos"> <b>Selecionar tudo</b></label></div><button class="ok">Aplicar</button><button class="limpar">Limpar filtros</button>';
+    const lista=pop.querySelector('.lista');
+    vals.forEach(v=>{const l=document.createElement('label'),i=document.createElement('input');
+      i.type='checkbox';i.value=v;i.checked=!filtros[k]||filtros[k].has(v);l.append(i,' '+v);lista.append(l);});
+    const itens=()=>[...lista.querySelectorAll('input:not(.todos)')];
+    const todos=lista.querySelector('.todos'); todos.checked=itens().every(i=>i.checked);
+    todos.onchange=()=>itens().forEach(i=>i.checked=todos.checked);
+    pop.onclick=e=>{const b=e.target.closest('button'); if(!b)return;
+      if(b.dataset.o){ordem={k,d:+b.dataset.o};aplicar();}
+      else if(b.classList.contains('ok')){const m=itens().filter(i=>i.checked);
+        if(m.length===vals.length)delete filtros[k];else filtros[k]=new Set(m.map(i=>i.value));aplicar();}
+      else{Object.keys(filtros).forEach(x=>delete filtros[x]);ordem=null;window.renderLanc();}
+      fechar();};
+    document.body.append(pop);
+    const r=h.getBoundingClientRect();
+    pop.style.left=Math.max(8,Math.min(r.left,innerWidth-242))+'px';
+    pop.style.top=Math.min(r.bottom+4,innerHeight-pop.offsetHeight-8)+'px';
+  }
+  document.addEventListener('click',e=>{
+    const h=e.target.closest('#page-lancamentos .lx-cols span[data-k]');
+    if(h){abrir(h);return;}
+    if(!e.target.closest('#lxPop'))fechar();
+  });
+  const original=window.renderLanc;
+  window.renderLanc=function(){original.apply(this,arguments);aplicar();};
+})();
+</script>
 </html>
