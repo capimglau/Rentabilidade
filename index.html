@@ -18211,4 +18211,26 @@ html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) :is(#pa
 html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) :is(#page-lancamentos,#searchResults) .lc-ct.lc-ct-expanded .lc-ct-foot .lc-ct-tot{font-size:14px!important}
 html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) :is(#page-lancamentos,#searchResults) .lc-ct.lc-ct-expanded .lc-ct-foot .pcard-parcial-sub{font-size:11px!important}
 </style>
+<style id="lanc-placa-toque">
+@media(max-width:700px){
+html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) :is(#page-lancamentos,#searchResults){--g:14px 94px 100px 66px 86px 66px 100px 44px}
+html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) :is(#page-lancamentos,#searchResults) .lm-id>.placa{zoom:.92}
+}
+html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) :is(#page-lancamentos,#searchResults) .lc-ct-expanded :is(.lm-aberto,.lc-ct-foot,.lc-ct-aviso){touch-action:pan-y}
+</style>
+<script>
+['touchstart','touchmove'].forEach(t=>window.addEventListener(t,e=>{
+  if(e.target.closest&&e.target.closest('.lc-ct-expanded :is(.lm-aberto,.lc-ct-foot,.lc-ct-aviso)'))e.stopPropagation();
+},{capture:true,passive:true}));
+</script>
+<style id="lanc-aberto-rolagem">
+html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) :is(#page-lancamentos,#searchResults) .lc-ct-expanded .lm-aberto{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) :is(#page-lancamentos,#searchResults) .lc-ct-expanded .lm-item{grid-template-columns:46px minmax(max-content,1fr) max-content;min-width:max-content}
+html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) :is(#page-lancamentos,#searchResults) .lc-ct-expanded .lm-item b,html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) :is(#page-lancamentos,#searchResults) .lc-ct-expanded .lm-item small{white-space:nowrap}
+html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) :is(#page-lancamentos,#searchResults) .lc-ct-expanded .lm-aberto.lm-rola{touch-action:pan-x pan-y}
+</style>
+<script>
+(function(){const ver=()=>document.querySelectorAll('.lc-ct-expanded .lm-aberto').forEach(e=>e.classList.toggle('lm-rola',e.scrollWidth>e.clientWidth+1));
+document.addEventListener('click',()=>setTimeout(ver,30),true);addEventListener('resize',ver);})();
+</script>
 </html>
