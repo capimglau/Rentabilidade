@@ -10940,7 +10940,7 @@ function lmAberto(itens){
     const p=agbParcelaInfo(r), pago=isPago(r);
     const st=pago?`<small class="pago">pago${r.data_pagamento?' em '+dm(r.data_pagamento):''}</small>`
       :d&&d<hoje?'<small class="atras">atrasado</small>':d===hoje?'<small class="hoje">vence hoje</small>':'<small>a receber</small>';
-    h+=`<div class="lm-item" onclick="event.stopPropagation();swDo(${i},0)"><span class="lm-dia">${dm(d)}</span><div><b>${esc(r.tipo||'—')}${p?` ${p.atual}/${p.total}`:''}</b>${st}</div><span class="lm-val">${fR(liq(r))}</span></div>`;
+    h+=`<div class="lm-item" onclick="event.stopPropagation();swDo(${i},0)"><span class="lm-dia">${dm(d)}</span><div><b>${esc(r.tipo||'—')}${p?` ${p.atual}/${p.total}`:''}</b>${st}<small class="lm-forma">${esc(fFormaLabel(r.forma)||'Sem forma de pagamento')}</small>${r.obs?`<small class="lm-obs">Obs: ${esc(r.obs)}</small>`:''}</div><span class="lm-val">${fR(liq(r))}</span></div>`;
   });
   return `<div class="lm-aberto">${h}</div>`;
 }
@@ -18233,4 +18233,5 @@ html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#__
 (function(){const ver=()=>document.querySelectorAll('.lc-ct-expanded .lm-aberto').forEach(e=>e.classList.toggle('lm-rola',e.scrollWidth>e.clientWidth+1));
 document.addEventListener('click',()=>setTimeout(ver,30),true);addEventListener('resize',ver);})();
 </script>
+<style id="lanc-aberto-obs">html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) :is(#page-lancamentos,#searchResults) .lc-ct-expanded .lm-item small.lm-forma{color:#26345c;font-weight:700}html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) :is(#page-lancamentos,#searchResults) .lc-ct-expanded .lm-item small.lm-obs{white-space:normal;width:0;min-width:100%;overflow-wrap:anywhere;line-height:1.35;margin-top:2px}html body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) :is(#page-lancamentos,#searchResults) .lc-ct-expanded .lm-item{padding-top:8px;padding-bottom:8px}</style>
 </html>
